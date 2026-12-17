@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadeia de Custódia Digital</title>
+<style>
+:root{--az:#12326b;--az2:#1d4a99;--ouro:#c9a227;--bg:#f4f6fb;--bd:#d5dbe8;--ok:#1b7a3a;--er:#a02020}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:#1b2233}
+header{background:var(--az);color:#fff;padding:12px 16px;border-bottom:4px solid var(--ouro)}
+header h1{margin:0;font-size:1.15rem}
+main{max-width:900px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1rem;color:var(--az);border-left:4px solid var(--ouro);padding-left:8px}
+label{display:block;font-size:.8rem;font-weight:600;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;font:inherit}
+textarea{min-height:60px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 12px}
+button{background:var(--az2);color:#fff;border:0;border-radius:6px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.o{background:var(--ouro);color:#222}button.s{background:#fff;color:var(--az);border:1px solid var(--az)}button.r{background:var(--er)}
+button.back{background:transparent;border:1px solid #fff;margin-bottom:6px;padding:5px 10px;font-size:.8rem}
+.card{border:1px solid var(--bd);border-radius:8px;padding:10px;margin:10px 0;background:#fafbff}
+.card h3{margin:0 0 6px;font-size:.9rem;word-break:break-all}
+canvas.sig{width:100%;height:120px;border:1px dashed #7a869f;border-radius:6px;background:#fff;touch-action:none}
+img.foto{max-width:150px;max-height:150px;border:1px solid var(--bd);border-radius:6px;margin:6px 6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+small{color:#5b6680}
+.hash{font-family:monospace;font-size:.72rem;word-break:break-all;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0}.chk input{width:auto;margin-top:3px}
+.aviso{background:#fff7dc;border:1px solid var(--ouro);border-radius:8px;padding:8px 10px;font-size:.82rem;margin:8px 0}
+.res{font-weight:700;padding:8px 10px;border-radius:8px;margin-top:8px}
+.res.ok{background:#e4f5ea;color:var(--ok);border:1px solid var(--ok)}.res.er{background:#fbe6e6;color:var(--er);border:1px solid var(--er)}.res.nd{background:#eef1f7;color:#445}
+.home{max-width:520px;margin:0 auto;padding:22px 16px}
+.home h1{color:var(--az);margin:0 0 4px}
+.home .logo{border-bottom:4px solid var(--ouro);padding-bottom:10px;margin-bottom:18px}
+.home button.big{display:block;width:100%;text-align:left;font-size:1.05rem;padding:16px;margin:10px 0;background:var(--az);border-left:8px solid var(--ouro);border-radius:10px}
+.home button.big.v{background:var(--ouro);color:#222;border-left-color:var(--az)}
+.trilha{font-size:.75rem;max-height:200px;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:6px;background:#fafbff}
+.trilha div{padding:1px 0;border-bottom:1px dotted var(--bd)}
+
+.guia{background:#fffbea;border:2px solid var(--ouro);border-radius:10px;margin-bottom:14px}
+.guia>summary{cursor:pointer;font-weight:700;color:var(--az);padding:12px 14px;font-size:1rem}
+.guia .corpo{padding:0 14px 12px}
+.passo{display:flex;gap:10px;margin:14px 0;align-items:flex-start}
+.num{background:var(--ouro);color:#222;font-weight:800;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none}
+.passo h4{margin:2px 0 4px;font-size:.95rem;color:var(--az)}
+.passo p{margin:0;font-size:.9rem;line-height:1.4}
+.ex{background:#eef4ff;border-left:4px solid var(--az2);padding:6px 8px;font-size:.85rem;margin-top:6px;border-radius:0 6px 6px 0}
+.fig svg{max-width:360px;width:100%;height:auto;display:block;margin-top:8px;background:#fff;border:1px solid var(--bd);border-radius:8px}
+.home button.big.g2{background:#fff;color:var(--az);border:2px solid var(--ouro);border-left:8px solid var(--ouro)}
+.sit{background:#fff;border:1px solid var(--bd);border-radius:10px;margin-bottom:10px}
+.sit>summary{cursor:pointer;font-weight:700;padding:14px;color:var(--az)}
+.sit .corpo{padding:0 14px 14px}
+.view{display:none}.view.on{display:block}
+#imp{display:none}
+@media print{
+ body{background:#fff}.app{display:none!important}
+ #imp{display:block;font-family:Arial,sans-serif;font-size:11pt;color:#000}
+ #imp h1{text-align:center;font-size:14pt;margin:0 0 6px}
+ #imp h2{font-size:12pt;margin:12px 0 4px;border:0;padding:0;color:#000}
+ #imp table{width:100%;border-collapse:collapse;margin:6px 0}
+ #imp td,#imp th{border:1px solid #000;padding:4px;vertical-align:top;font-size:10pt;text-align:left;word-break:break-word}
+ #imp img.foto{max-width:110px;max-height:110px;margin:2px}
+ #imp .assin{display:inline-block;width:32%;text-align:center;margin-top:16px;vertical-align:top;font-size:10pt}
+ #imp .assin img{max-height:60px}
+ #imp .hash{font-size:8pt;margin:0}
+ #imp tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="home" id="home">
+ <div class="logo"><h1>Cadeia de Custódia Digital</h1></div>
+ <div id="menu"></div>
+ <small style="display:block;margin-top:18px">Os dados não ficam salvos: use, gere o PDF e compartilhe.</small>
+</div>
+<div id="views"></div>
+</div>
+<div id="imp"></div>
+
+<script>
+/* ================= utilidades ================= */
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fuso=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fmt=v=>v?new Date(v).toLocaleString('pt-BR'):'';
+const agoraISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const tam=b=>b>1073741824?(b/1073741824).toFixed(2)+' GB':b>1048576?(b/1048576).toFixed(2)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function el(tag,attrs={},kids=[]){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+  (Array.isArray(kids)?kids:[kids]).forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+
+/* ================= SHA-256 / SHA-1 (incremental, para arquivos grandes) ================= */
+const PR=[];for(let n=2;PR.length<64;n++){if(PR.every(p=>n%p))PR.push(n)}
+const K256=PR.map(p=>Math.floor((Math.cbrt(p)%1)*4294967296)>>>0);
+const H256=PR.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*4294967296)>>>0);
+class Sha{
+  constructor(t){this.t=t;this.h=new Uint32Array(t==256?H256:[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0]);this.buf=new Uint8Array(64);this.bl=0;this.len=0;this.w=new Uint32Array(t==256?64:80)}
+  update(d){this.len+=d.length;let i=0;
+    if(this.bl){while(i<d.length&&this.bl<64)this.buf[this.bl++]=d[i++];if(this.bl===64){this.blk(this.buf,0);this.bl=0}}
+    for(;i+64<=d.length;i+=64)this.blk(d,i);
+    while(i<d.length)this.buf[this.bl++]=d[i++]}
+  blk(b,o){const w=this.w,h=this.h;for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    if(this.t==256){
+      for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];const s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3);const s1=((c>>>17)|(c<<15))^((c>>>19)|(c<<13))^(c>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+      let a=h[0],b2=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+      for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));const ch=(e&f)^(~e&g);const t1=(hh+S1+ch+K256[i]+w[i])|0;
+        const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));const mj=(a&b2)^(a&c)^(b2&c);const t2=(S0+mj)|0;
+        hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}
+      h[0]+=a;h[1]+=b2;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=hh;
+    }else{
+      for(let i=16;i<80;i++){const x=w[i-3]^w[i-8]^w[i-14]^w[i-16];w[i]=(x<<1)|(x>>>31)}
+      let a=h[0],b2=h[1],c=h[2],d=h[3],e=h[4];
+      for(let i=0;i<80;i++){let f,k;if(i<20){f=(b2&c)|(~b2&d);k=0x5a827999}else if(i<40){f=b2^c^d;k=0x6ed9eba1}else if(i<60){f=(b2&c)|(b2&d)|(c&d);k=0x8f1bbcdc}else{f=b2^c^d;k=0xca62c1d6}
+        const t=(((a<<5)|(a>>>27))+f+e+k+w[i])|0;e=d;d=c;c=(b2<<30)|(b2>>>2);b2=a;a=t}
+      h[0]+=a;h[1]+=b2;h[2]+=c;h[3]+=d;h[4]+=e}
+  }
+  hex(){const bits=this.len*8;const pad=new Uint8Array(((this.bl<56)?56:120)-this.bl+8);pad[0]=0x80;
+    const dv=new DataView(pad.buffer);dv.setUint32(pad.length-8,Math.floor(bits/4294967296));dv.setUint32(pad.length-4,bits>>>0);
+    const l=this.len;this.update(pad);this.len=l;
+    return[...this.h].map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+}
+async function hashArquivo(file,prog){
+  if(file.size<=200*1048576){
+    const buf=await file.arrayBuffer();
+    const H=async a=>[...new Uint8Array(await crypto.subtle.digest(a,buf))].map(v=>v.toString(16).padStart(2,'0')).join('');
+    return{sha256:await H('SHA-256'),sha1:await H('SHA-1')};
+  }
+  const a=new Sha(256),b=new Sha(1);const CH=8*1048576;
+  for(let o=0;o<file.size;o+=CH){const u=new Uint8Array(await file.slice(o,o+CH).arrayBuffer());a.update(u);b.update(u);
+    if(prog)prog(Math.min(100,Math.round((o+CH)/file.size*100)));await new Promise(r=>setTimeout(r,0))}
+  return{sha256:a.hex(),sha1:b.hex()};
+}
+async function sha256Texto(t){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(v=>v.toString(16).padStart(2,'0')).join('')}
+const ehHash=v=>/^[0-9a-f]{64}$/i.test(v)||/^[0-9a-f]{40}$/i.test(v);
+
+/* ================= assinatura ================= */
+function pad(c,ini,set){
+  const x=c.getContext('2d');let on=false;
+  const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;x.scale(2,2);x.lineWidth=2;x.lineCap='round';x.strokeStyle='#12326b';
+  if(ini){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=ini}
+  const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);const[p,q]=pos(e);x.beginPath();x.moveTo(p,q)};
+  c.onpointermove=e=>{if(!on)return;const[p,q]=pos(e);x.lineTo(p,q);x.stroke()};
+  c.onpointerup=()=>{on=false;set(c.toDataURL('image/png'),true)};
+  return()=>{x.clearRect(0,0,c.width,c.height);set('',false)};
+}
+
+/* ================= definição das telas ================= */
+const COMUM=(extra=[])=>({t:'1. Procedimento e responsável',campos:[
+ {id:'proc',l:'Procedimento (tipo e nº)'},{id:'unid',l:'Unidade / Órgão'},
+ {id:'resp',l:'Responsável (nome, posto/cargo)'},{id:'mat',l:'Matrícula / Identificação'},
+ {id:'dh',l:'Data e hora',tipo:'dt',def:'now'},{id:'local',l:'Local'},
+ ...extra,{id:'gps',tipo:'gps'}]});
+const ASSIN=(a,b)=>({tipo:'assin',t:'Assinaturas',itens:[{id:'a1',l:a},{id:'a2',l:b},{id:'a3',l:'Testemunha (opcional)',nome:true}]});
+
+const TELAS={
+ apreensao:{menu:'Apreensão e isolamento de dispositivo',titulo:'TERMO DE APREENSÃO E ISOLAMENTO DE DISPOSITIVO',secoes:[
+  COMUM(),
+  {t:'2. Aparelho apreendido',campos:[
+   {id:'tipo',l:'Tipo',tipo:'sel',op:['Celular','Computador / notebook','Tablet','HD / SSD externo','Pendrive / cartão de memória','DVR / câmera','Outro']},
+   {id:'modelo',l:'Marca / modelo'},{id:'serie',l:'IMEI / nº de série'},
+   {id:'estado',l:'Estado ao apreender',tipo:'sel',op:['Ligado e desbloqueado','Ligado e bloqueado','Desligado','Sem bateria / danificado']},
+   {id:'onde',l:'Onde estava',tipo:'area'},{id:'fis',l:'Estado físico (danos, adesivos, capa)',tipo:'area'}]},
+  {tipo:'aviso',txt:'Isole o aparelho de redes o quanto antes, para evitar apagamento remoto ou sincronização em nuvem. Registre a hora exata.'},
+  {tipo:'checks',id:'iso',t:'3. Isolamento de redes',itens:['Colocado em modo avião','Chip (SIM) removido','Colocado em bolsa de Faraday','Aparelho desligado','Cartão de memória identificado','Nenhuma interação feita no aparelho além do necessário']},
+  {t:'Horário e outras medidas',campos:[{id:'hiso',l:'Hora do isolamento',tipo:'dt',def:'now'},{id:'outras',l:'Outras medidas adotadas',tipo:'area'}]},
+  {t:'4. Lacre',campos:[{id:'lacre',l:'Nº do lacre'},{id:'emb',l:'Descrição da embalagem'},{id:'lacrou',l:'Quem lacrou'},{id:'hlacre',l:'Hora do lacre',tipo:'dt'}]},
+  {tipo:'arquivos',id:'fotos',t:'5. Fotos do aparelho',foto:true},
+  ASSIN('Responsável pela apreensão','Quem entregou / proprietário (opcional)')]},
+ copia:{menu:'Cópia forense (espelhamento)',titulo:'TERMO DE CÓPIA FORENSE',secoes:[
+  COMUM(),
+  {t:'2. Origem',campos:[{id:'orig',l:'Dispositivo de origem (descrição)'},{id:'oserie',l:'Nº de série'},{id:'ocap',l:'Capacidade'},{id:'hashorig',l:'Hash da origem (SHA-256 ou SHA-1)',tipo:'hash'}]},
+  {t:'3. Ferramenta e método',campos:[
+   {id:'ferr',l:'Software forense e versão'},
+   {id:'fmt',l:'Formato da cópia',tipo:'sel',op:['E01','dd / raw','AFF4','Cópia lógica de arquivos','Outro']},
+   {id:'wb',l:'Bloqueador de escrita',tipo:'sel',op:['Sim, por hardware','Sim, por software','Não utilizado','Não se aplica']},
+   {id:'wbm',l:'Modelo / série do bloqueador'},
+   {id:'ini',l:'Início da cópia',tipo:'dt'},{id:'fim',l:'Fim da cópia',tipo:'dt'}]},
+  {t:'4. Cópia gerada',campos:[{id:'cnome',l:'Nome do arquivo da cópia'},{id:'hashcopia',l:'Hash da cópia (SHA-256 ou SHA-1)',tipo:'hash'},{id:'guarda',l:'Local de guarda'},{id:'clacre',l:'Nº do lacre da mídia'}]},
+  {tipo:'comparar',t:'5. Comparação dos hashes',a:'hashorig',b:'hashcopia'},
+  {tipo:'arquivos',id:'arqs',t:'6. Arquivos (opcional: calcular hash aqui)'},
+  {t:'7. Procedimento e auditoria',campos:[{id:'passos',l:'Passo a passo realizado (para outro perito repetir)',tipo:'area'},{id:'param',l:'Parâmetros e opções usados na ferramenta',tipo:'area'},{id:'obs',l:'Observações',tipo:'area'}]},
+  ASSIN('Perito / operador','Quem acompanhou (opcional)')]},
+ internet:{menu:'Coleta na internet (conteúdo público)',titulo:'TERMO DE COLETA DE CONTEÚDO PÚBLICO NA INTERNET',secoes:[
+  COMUM(),
+  {t:'2. Conteúdo coletado',campos:[
+   {id:'plat',l:'Plataforma',tipo:'sel',op:['Instagram','Facebook','X (Twitter)','TikTok','YouTube','Telegram (canal/grupo público)','Kwai','Site','Outra']},
+   {id:'tp',l:'Tipo de conteúdo',tipo:'sel',op:['Perfil','Postagem / publicação','Story / Reels / vídeo','Comentários','Página / grupo público','Outro']},
+   {id:'url',l:'Endereço (URL) completo'},{id:'user',l:'Usuário / @ / ID do perfil'},{id:'nome',l:'Nome de exibição'},{id:'dpub',l:'Data/hora da publicação (se visível)'},
+   {id:'disp',l:'Disponível na hora da coleta?',tipo:'sel',op:['Sim, acessível publicamente','Parcialmente','Não (removido ou restrito)']},
+   {id:'descr',l:'Descrição do que foi coletado',tipo:'area'}]},
+  {tipo:'urls',id:'urls',t:'Outros endereços na mesma ficha'},
+  {t:'3. Método de coleta',campos:[
+   {id:'met',l:'Método',tipo:'sel',op:['Captura de tela (print)','Gravação de tela','Software de captura com hash e carimbo do tempo','Ata notarial','Outro']},
+   {id:'ferr',l:'Ferramenta e versão'},
+   {id:'acesso',l:'Acesso',tipo:'sel',op:['Público, sem login','Conta institucional de coleta','Conta pessoal do coletor']},
+   {id:'disp2',l:'Aparelho utilizado'},{id:'nav',l:'Navegador / aplicativo e versão'},
+   {id:'amb',l:'Ambiente detectado (confira)',tipo:'amb'},
+   {id:'ct',l:'Carimbo do tempo certificado?',tipo:'sel',op:['Não utilizado','Sim']},{id:'cte',l:'Emissor / identificador do carimbo'},
+   {id:'an',l:'Ata notarial?',tipo:'sel',op:['Não','Sim']},{id:'ane',l:'Cartório, nº e data da ata'}]},
+  {tipo:'aviso',txt:'Print isolado, sem metadados nem verificação técnica, é frágil como prova. Prefira gravação de tela completa, captura com hash e carimbo do tempo ou ata notarial. O relógio registrado aqui é o do aparelho e não substitui carimbo certificado.'},
+  {tipo:'arquivos',id:'arqs',t:'4. Capturas (prints, gravações, arquivos)'},
+  {tipo:'checks',id:'ck',t:'5. Conferência',itens:['A URL ou o identificador do perfil aparece na captura','Data e hora do aparelho aparecem na captura','Perfil capturado por inteiro','Publicação capturada por inteiro, com data, legenda e contadores','Comentários e interações relevantes capturados','Vídeo ou áudio gravado do início ao fim','Rolagem contínua, sem trechos pulados','Nenhum arquivo foi editado ou recortado depois da captura']},
+  {t:'Observações e encaminhamento',campos:[{id:'obs',l:'Observações',tipo:'area'},{id:'encd',l:'Encaminhado à perícia: destino'},{id:'encdt',l:'Data do encaminhamento',tipo:'dt'}]},
+  ASSIN('Responsável pela coleta','Quem recebe o material (opcional)')]},
+ video:{menu:'Recebimento de vídeo ou arquivo',titulo:'TERMO DE RECEBIMENTO DE VÍDEO / ARQUIVO DIGITAL',secoes:[
+  COMUM(),
+  {t:'2. Quem entregou',campos:[{id:'en',l:'Nome completo'},{id:'endoc',l:'Documento apresentado (tipo e nº)'},{id:'entel',l:'Telefone / contato'},
+   {id:'enq',l:'Qualidade',tipo:'sel',op:['Autor da gravação','Vítima','Testemunha','Recebeu o vídeo de terceiro','Outra']}]},
+  {t:'3. Origem declarada',campos:[{id:'quem',l:'Quem gravou'},{id:'dgrav',l:'Data e hora da gravação (declarada)'},{id:'lgrav',l:'Local da gravação'},{id:'apgrav',l:'Aparelho que gravou'},
+   {id:'meio',l:'Como o arquivo chegou',tipo:'sel',op:['Copiado direto do aparelho (cabo)','Pendrive / cartão de memória','Link de nuvem (arquivo original)','Recebido por WhatsApp / aplicativo (pode ter sido recomprimido)','Baixado de rede social ou site','Gravação de tela','Outro']},
+   {id:'orig',l:'É o original da gravação?',tipo:'sel',op:['Sim, declarado original','Não, é cópia ou reenvio','Não sabe informar']},
+   {id:'url',l:'Se estiver em rede social/site: URL / perfil'},{id:'ctx',l:'O que a pessoa diz que o vídeo mostra',tipo:'area'}]},
+  {tipo:'arquivos',id:'arqs',t:'4. Arquivo(s) recebido(s)'},
+  {t:'5. Guarda',campos:[{id:'gorig',l:'Onde ficou o original (mídia, lacre)'},{id:'gcopia',l:'Onde ficou a cópia de trabalho'}]},
+  {tipo:'checks',id:'ck',t:'Conferência',itens:['Vídeo assistido junto com a pessoa, sem alterar o arquivo','Foi solicitado o arquivo original, e não versão reenviada por aplicativo','Hash calculado na presença de quem entregou','Original guardado sem alteração; análise só em cópia','Pessoa orientada a não apagar o vídeo do aparelho','Há conteúdo sensível (criança, vítima, intimidade): acesso restrito e registrado']},
+  {tipo:'checks',id:'cons',t:'6. Declaração de quem entregou',itens:['Declaro que entrego este material de forma voluntária, que as informações sobre a origem são verdadeiras até onde sei, e que autorizo o uso do material no procedimento indicado.']},
+  {t:'Observações e encaminhamento',campos:[{id:'obs',l:'Observações',tipo:'area'},{id:'encd',l:'Encaminhado à perícia: destino'},{id:'encdt',l:'Data do encaminhamento',tipo:'dt'}]},
+  {tipo:'assin',t:'Assinaturas',itens:[{id:'a1',l:'Quem entregou'},{id:'a2',l:'Quem recebeu'},{id:'a3',l:'Testemunha (opcional)',nome:true}]}]}
+};
+const ORDEM=['apreensao','copia','internet','video'];
+
+/* ================= estado e trilha ================= */
+const E={};const TRILHA={};
+function log(tela,msg){(TRILHA[tela]=TRILHA[tela]||[]).push({t:new Date(),m:msg});const box=document.querySelector(`#v-${tela} .trilha`);if(box)desenhaTrilha(tela)}
+function desenhaTrilha(tela){const box=document.querySelector(`#v-${tela} .trilha`);box.innerHTML='';TRILHA[tela].forEach(x=>box.append(el('div',{},x.t.toLocaleString('pt-BR')+' — '+x.m)))}
+function estado(t){return E[t]=E[t]||{v:{},arqs:{},lista:{},chk:{},ass:{},urls:{},nomes:{},gps:''}}
+
+/* ================= construção das telas ================= */
+function campo(tela,f,S,root){
+  const w=el('div');
+  if(f.tipo==='gps'){
+    const msg=el('small',{},'Opcional. Usa o GPS do próprio aparelho, sem custo e sem enviar a servidor.');
+    w.append(el('div',{class:'row'},[el('button',{class:'s',type:'button',onclick:()=>{
+      if(!navigator.geolocation){msg.textContent='Este aparelho não oferece localização.';return}
+      msg.textContent='Obtendo localização...';
+      navigator.geolocation.getCurrentPosition(p=>{S.gps=`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (precisão ~${Math.round(p.coords.accuracy)} m)`;msg.textContent='✔ '+S.gps;log(tela,'Localização registrada')},
+      ()=>msg.textContent='Não foi possível obter a localização.',{enableHighAccuracy:true,timeout:15000})}},'📍 Registrar localização (GPS)'),msg]));
+    return w;
+  }
+  w.append(el('label',{},f.l));
+  let inp;
+  if(f.tipo==='area')inp=el('textarea');
+  else if(f.tipo==='sel')inp=el('select',{},f.op.map(o=>el('option',{},o)));
+  else if(f.tipo==='dt')inp=el('input',{type:'datetime-local'});
+  else if(f.tipo==='amb'){inp=el('input',{readonly:'readonly'});inp.value=(navigator.userAgentData?.platform||navigator.platform||'')+' | '+navigator.userAgent+' | tela '+screen.width+'x'+screen.height+' | fuso '+fuso()}
+  else inp=el('input');
+  if(f.tipo==='hash')inp.setAttribute('placeholder','64 ou 40 caracteres hexadecimais');
+  const k=f.id;
+  if(f.def==='now'&&!(k in S.v))S.v[k]=agoraISO();
+  if(f.tipo==='amb')S.v[k]=inp.value;
+  if(k in S.v)inp.value=S.v[k];else if(f.tipo==='sel')S.v[k]=f.op[0];
+  inp.oninput=()=>{S.v[k]=inp.value;if(f.tipo==='hash')root.dispatchEvent(new Event('cmp'))};
+  inp.onchange=()=>{if(f.tipo==='sel')log(tela,`${f.l}: ${inp.value}`)};
+  w.append(inp);
+  if(f.tipo==='hash'){
+    const bt=el('button',{class:'s',type:'button',style:'margin-top:4px'},'Calcular a partir de um arquivo');
+    const fi=el('input',{type:'file',style:'display:none'});
+    bt.onclick=()=>fi.click();
+    const st=el('small');
+    fi.onchange=async()=>{const f0=fi.files[0];if(!f0)return;st.textContent='Calculando...';const h=await hashArquivo(f0,p=>st.textContent='Calculando '+p+'%');
+      inp.value=h.sha256;S.v[k]=h.sha256;st.textContent=f0.name+' — SHA-256 calculado';log(tela,`Hash SHA-256 calculado de ${f0.name}`);root.dispatchEvent(new Event('cmp'))};
+    w.append(bt,fi,st);
+  }
+  return w;
+}
+function listaArquivos(tela,sec,S){
+  const box=el('div');const arr=S.arqs[sec.id]=S.arqs[sec.id]||[];
+  const lista=el('div');
+  const desenha=()=>{lista.innerHTML='';arr.forEach((c,i)=>{
+    const d=el('div',{class:'card'});
+    d.append(el('h3',{},`${sec.foto?'Foto':'Arquivo'} ${i+1}: ${c.nome}`),el('small',{},`${c.tipo} · ${tam(c.tam)}${c.dur?' · duração '+c.dur:''} · modificado em ${new Date(c.mod).toLocaleString('pt-BR')}`));
+    d.append(c.erro?el('div',{class:'aviso'},c.erro):el('div',{class:'hash',html:`<b>SHA-256:</b> ${c.sha256}<br><b>SHA-1:</b> ${c.sha1}`}));
+    if(c.thumb)d.append(el('img',{class:'foto',src:c.thumb}));
+    const ta=el('textarea',{placeholder:'O que este arquivo mostra'});ta.value=c.desc||'';ta.oninput=()=>c.desc=ta.value;
+    d.append(el('label',{},'Descrição'),ta,el('div',{class:'row'},[
+      el('button',{type:'button',class:'s',onclick:()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];desenha()}}},'↑'),
+      el('button',{type:'button',class:'s',onclick:()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];desenha()}}},'↓'),
+      el('button',{type:'button',class:'r',onclick:()=>{log(tela,`Arquivo removido: ${c.nome}`);arr.splice(i,1);desenha()}},'Remover')]));
+    lista.append(d)})};
+  const fi=el('input',{type:'file',multiple:'multiple',style:'display:none'});
+  if(sec.foto){fi.accept='image/*';fi.setAttribute('capture','environment')}
+  const st=el('small');
+  fi.onchange=async e=>{for(const f of e.target.files){
+    st.textContent='Calculando hash de '+f.name+'...';
+    const c={nome:f.name,tipo:f.type||'—',tam:f.size,mod:f.lastModified,dur:'',desc:''};
+    if(f.type.startsWith('image/'))c.thumb=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+    if(f.type.startsWith('video/')||f.type.startsWith('audio/'))c.dur=await new Promise(r=>{const m=document.createElement(f.type.startsWith('video/')?'video':'audio');const u=URL.createObjectURL(f);m.preload='metadata';m.onloadedmetadata=()=>{const s=Math.round(m.duration||0);URL.revokeObjectURL(u);r(isFinite(s)?Math.floor(s/60)+'min '+(s%60)+'s':'')};m.onerror=()=>{URL.revokeObjectURL(u);r('')};m.src=u});
+    try{Object.assign(c,await hashArquivo(f,p=>st.textContent=`Calculando hash de ${f.name}: ${p}%`))}catch(err){c.erro='Não foi possível calcular o hash deste arquivo. Calcule em outra ferramenta e anote nas observações.';c.sha256='';c.sha1=''}
+    arr.push(c);log(tela,`Arquivo anexado: ${c.nome} (${tam(c.tam)})${c.sha256?' — SHA-256 '+c.sha256.slice(0,16)+'…':''}`);
+  }e.target.value='';st.textContent='';desenha()};
+  box.append(el('small',{},'O hash é calculado no aparelho, sem enviar a servidor. Não edite nem converta o arquivo depois.'),lista,
+    el('div',{class:'row'},[el('button',{class:'o',type:'button',onclick:()=>fi.click()},sec.foto?'📷 Tirar / anexar foto':'+ Anexar arquivo'),fi,st]));
+  desenha();return box;
+}
+function secaoChecks(tela,sec,S){
+  const a=S.chk[sec.id]=S.chk[sec.id]||sec.itens.map(()=>false);const box=el('div');
+  sec.itens.forEach((t,i)=>{const cb=el('input',{type:'checkbox'});cb.checked=a[i];cb.onchange=()=>{a[i]=cb.checked;log(tela,`${cb.checked?'Marcado':'Desmarcado'}: ${t.slice(0,60)}`)};box.append(el('label',{class:'chk'},[cb,t]))});return box}
+function secaoAssin(tela,sec,S){
+  const g=el('div',{class:'g'});
+  sec.itens.forEach(it=>{
+    const w=el('div');w.append(el('label',{},it.l));
+    if(it.nome){const n=el('input',{placeholder:'Nome e cargo'});n.value=S.nomes[it.id]||'';n.oninput=()=>S.nomes[it.id]=n.value;w.append(n)}
+    const c=el('canvas',{class:'sig'});w.append(c);
+    const bt=el('button',{class:'s',type:'button'},'Limpar');w.append(bt);g.append(w);
+    S._pads=S._pads||[];S._pads.push(()=>{const l=pad(c,S.ass[it.id],(v,novo)=>{S.ass[it.id]=v;if(novo)log(tela,`Assinatura registrada: ${it.l}`)});bt.onclick=l});
+  });return g}
+function secaoLista(tela,sec,S){
+  const arr=S.lista[sec.id]=S.lista[sec.id]||[];const lista=el('div');
+  const desenha=()=>{lista.innerHTML='';arr.forEach((it,i)=>{
+    const d=el('div',{class:'card'});d.append(el('h3',{},`${sec.rotulo} ${i+1}`));
+    const g=el('div',{class:'g'});
+    sec.campos.forEach(f=>{const w=el('div',{},[el('label',{},f.l)]);let inp=f.tipo==='area'?el('textarea'):f.tipo==='sel'?el('select',{},f.op.map(o=>el('option',{},o))):f.tipo==='dt'?el('input',{type:'datetime-local'}):el('input');
+      if(!(f.id in it))it[f.id]=f.def==='now'?agoraISO():(f.tipo==='sel'?f.op[0]:'');inp.value=it[f.id];inp.oninput=()=>it[f.id]=inp.value;w.append(inp);g.append(w)});
+    d.append(g);
+    if(sec.foto){
+      it.fotos=it.fotos||[];
+      const fi=el('input',{type:'file',accept:'image/*',multiple:'multiple',style:'display:none'});fi.setAttribute('capture','environment');
+      const imgs=el('div');const mostra=()=>{imgs.innerHTML='';it.fotos.forEach(f=>imgs.append(el('img',{class:'foto',src:f.thumb})))};
+      fi.onchange=async e=>{for(const f of e.target.files){const th=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const h=await hashArquivo(f);it.fotos.push({nome:f.name,thumb:th,...h});log(tela,`Foto anexada ao ${sec.rotulo.toLowerCase()} ${i+1}: ${f.name} — SHA-256 ${h.sha256.slice(0,16)}…`)}e.target.value='';mostra();hs()};
+      const hsb=el('div',{class:'hash'});const hs=()=>hsb.innerHTML=it.fotos.map(f=>`${esc(f.nome)}<br>SHA-256: ${f.sha256}`).join('<br>');
+      d.append(el('div',{class:'row'},[el('button',{type:'button',class:'s',onclick:()=>fi.click()},'📷 Tirar / anexar foto'),fi]),imgs,hsb);mostra();hs();
+    }
+    if(sec.hash){
+      const fi=el('input',{type:'file',style:'display:none'});const out=el('div',{class:'hash'});
+      const show=()=>out.innerHTML=it.hashArq?`<b>${esc(it.hashArq.nome)}</b><br>SHA-256: ${it.hashArq.sha256}<br>SHA-1: ${it.hashArq.sha1}`:'';
+      fi.onchange=async()=>{const f=fi.files[0];if(!f)return;out.textContent='Calculando...';const h=await hashArquivo(f,p=>out.textContent='Calculando '+p+'%');it.hashArq={nome:f.name,...h};log(tela,`Hash de arquivo digital do ${sec.rotulo.toLowerCase()} ${i+1}: ${f.name}`);show()};
+      d.append(el('div',{class:'row'},[el('button',{type:'button',class:'s',onclick:()=>fi.click()},'#️⃣ Calcular hash de arquivo digital'),fi]),out);show();
+    }
+    if(sec.assin){
+      const g2=el('div',{class:'g'});
+      sec.assin.forEach((l,j)=>{const key='s'+j;const c=el('canvas',{class:'sig'});const bt=el('button',{class:'s',type:'button'},'Limpar');
+        g2.append(el('div',{},[el('label',{},'Assinatura: '+l),c,bt]));
+        setTimeout(()=>{const lp=pad(c,it[key],(v,n)=>{it[key]=v;if(n)log(tela,`Assinatura (${sec.rotulo.toLowerCase()} ${i+1}): ${l}`)});bt.onclick=lp},0)});
+      d.append(g2);
+    }
+    d.append(el('div',{class:'row'},[el('button',{class:'r',type:'button',onclick:()=>{arr.splice(i,1);log(tela,`${sec.rotulo} ${i+1} removido`);desenha()}},'Remover')]));
+    lista.append(d)})};
+  const b=el('button',{class:'o',type:'button',onclick:()=>{arr.push({});log(tela,`${sec.rotulo} adicionado`);desenha()}},sec.botao);
+  const w=el('div',{},[lista,b]);desenha();return w}
+function secaoUrls(tela,sec,S){
+  const arr=S.urls[sec.id]=S.urls[sec.id]||[];const lista=el('div');
+  const desenha=()=>{lista.innerHTML='';arr.forEach((u,i)=>{const d=el('div',{class:'card'});const a=el('input',{inputmode:'url',placeholder:'URL'}),b=el('input',{placeholder:'O que é (perfil, postagem, vídeo...)'});a.value=u.url||'';b.value=u.desc||'';a.oninput=()=>u.url=a.value;b.oninput=()=>u.desc=b.value;
+    d.append(el('div',{class:'g'},[a,b]),el('div',{class:'row'},[el('button',{class:'r',type:'button',onclick:()=>{arr.splice(i,1);desenha()}},'Remover')]));lista.append(d)})};
+  desenha();return el('div',{},[lista,el('button',{class:'s',type:'button',onclick:()=>{arr.push({url:'',desc:''});desenha()}},'+ Adicionar endereço')])}
+function secaoComparar(tela,sec,S,root){
+  const r=el('div',{class:'res nd'},'Preencha os dois hashes.');
+  const calc=()=>{const a=(S.v[sec.a]||'').trim().toLowerCase(),b=(S.v[sec.b]||'').trim().toLowerCase();
+    if(!a||!b){r.className='res nd';r.textContent='Preencha os dois hashes.';return}
+    if(!ehHash(a)||!ehHash(b)){r.className='res er';r.textContent='Hash em formato inválido (use 64 ou 40 caracteres hexadecimais).';return}
+    if(a.length!==b.length){r.className='res er';r.textContent='Algoritmos diferentes (SHA-256 e SHA-1): não dá para comparar.';return}
+    if(a===b){r.className='res ok';r.textContent='✔ HASHES IDÊNTICOS: a cópia é igual à origem.'}else{r.className='res er';r.textContent='✘ HASHES DIFERENTES: a cópia NÃO é igual à origem.'}};
+  root.addEventListener('cmp',calc);calc();S.cmp=()=>r.textContent;return r}
+
+function montaTela(id){
+  const T=TELAS[id],S=estado(id);TRILHA[id]=TRILHA[id]||[];
+  const v=el('div',{class:'view',id:'v-'+id});
+  v.append(el('header',{},[el('button',{class:'back',type:'button',onclick:()=>mostra('home')},'← Início'),el('h1',{},T.menu)]));
+  const main=el('main');
+  if(GUIA[GK[id]])main.append(guiaDetails(GK[id]));
+  T.secoes.forEach(sec=>{
+    const s=el('section');if(sec.t)s.append(el('h2',{},sec.t));
+    if(sec.tipo==='aviso'){s.append(el('div',{class:'aviso'},sec.txt));main.append(s);return}
+    if(sec.campos&&!sec.tipo){const g=el('div',{class:'g'});sec.campos.forEach(f=>g.append(campo(id,f,S,v)));s.append(g)}
+    else if(sec.tipo==='arquivos')s.append(listaArquivos(id,sec,S));
+    else if(sec.tipo==='checks')s.append(secaoChecks(id,sec,S));
+    else if(sec.tipo==='assin')s.append(secaoAssin(id,sec,S));
+    else if(sec.tipo==='lista')s.append(secaoLista(id,sec,S));
+    else if(sec.tipo==='urls')s.append(secaoUrls(id,sec,S));
+    else if(sec.tipo==='comparar')s.append(secaoComparar(id,sec,S,v));
+    main.append(s);
+  });
+  const fim=el('section');fim.append(el('h2',{},'Gerar termo'),
+    el('div',{class:'row'},[el('button',{type:'button',onclick:()=>gerarPDF(id)},'Gerar PDF / Imprimir'),
+     el('button',{class:'s',type:'button',onclick:()=>baixarResumo(id)},'Baixar resumo dos hashes (.txt)'),
+     el('button',{class:'s',type:'button',onclick:()=>{if(confirm('Apagar tudo o que foi preenchido?'))location.reload()}},'Limpar tudo')]),
+    el('small',{},'Os dados não são salvos. O termo inclui a trilha de eventos e um código de integridade do conteúdo.'),
+    el('h2',{style:'margin-top:14px'},'Trilha de eventos'),el('div',{class:'trilha'}));
+  main.append(fim);v.append(main);return v}
+
+/* ================= PDF ================= */
+function todosArquivos(id){const S=estado(id),out=[];Object.values(S.arqs).forEach(a=>a.forEach(c=>out.push(c)));Object.values(S.lista).forEach(l=>l.forEach(it=>{(it.fotos||[]).forEach(f=>out.push({...f,tipo:'foto',tam:0}));if(it.hashArq)out.push(it.hashArq)}));return out}
+function baixarResumo(id){
+  const S=estado(id),T=TELAS[id];const L=['RESUMO DE HASHES - '+T.titulo,'Procedimento: '+(S.v.proc||''),'Responsável: '+(S.v.resp||''),'Gerado em: '+new Date().toLocaleString('pt-BR'),''];
+  todosArquivos(id).forEach((c,i)=>{L.push((i+1)+'. '+c.nome,'   SHA-256: '+c.sha256,'   SHA-1:   '+(c.sha1||''),'')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='resumo-hashes.txt';a.click();log(id,'Resumo de hashes baixado');
+}
+async function gerarPDF(id){
+  const T=TELAS[id],S=estado(id);log(id,'Termo gerado');
+  let h=`<h1>${esc(T.titulo)}<br><span style="font-size:11pt">Registro de Cadeia de Custódia Digital</span></h1>`;
+  T.secoes.forEach(sec=>{
+    if(sec.tipo==='aviso')return;
+    if(sec.t)h+=`<h2>${esc(sec.t)}</h2>`;
+    if(sec.campos&&!sec.tipo){
+      h+='<table>';sec.campos.forEach(f=>{
+        if(f.tipo==='gps'){if(S.gps)h+=`<tr><td colspan="2"><b>Localização:</b> ${esc(S.gps)}</td></tr>`;return}
+        let val=S.v[f.id];if(f.tipo==='dt')val=fmt(val)+(val?` (${fuso()})`:'');
+        if(val)h+=`<tr><td style="width:34%"><b>${esc(f.l)}</b></td><td>${esc(val)}</td></tr>`});
+      h+='</table>';
+    }else if(sec.tipo==='arquivos'){
+      const a=S.arqs[sec.id]||[];
+      h+='<table><tr><th>Nº</th><th>Arquivo</th><th>Hash</th><th>Prévia</th></tr>'+(a.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome)}<br>${esc(c.tipo)} · ${tam(c.tam)}${c.dur?' · '+c.dur:''}<br>Modificado em ${new Date(c.mod).toLocaleString('pt-BR')}<br>${esc(c.desc||'')}</td><td><div class="hash">${c.erro?esc(c.erro):'SHA-256: '+c.sha256+'<br>SHA-1: '+c.sha1}</div></td><td>${c.thumb?`<img class="foto" src="${c.thumb}">`:''}</td></tr>`).join('')||'<tr><td colspan="4">Nenhum arquivo anexado.</td></tr>')+'</table>';
+    }else if(sec.tipo==='checks'){
+      const a=S.chk[sec.id]||sec.itens.map(()=>false);h+='<table>'+sec.itens.map((t,i)=>`<tr><td style="width:28px">${a[i]?'☒':'☐'}</td><td>${esc(t)}</td></tr>`).join('')+'</table>';
+    }else if(sec.tipo==='urls'){
+      const a=(S.urls[sec.id]||[]).filter(u=>u.url);if(a.length)h+='<table>'+a.map(u=>`<tr><td>${esc(u.url)}</td><td>${esc(u.desc)}</td></tr>`).join('')+'</table>';
+    }else if(sec.tipo==='comparar'){h+=`<table><tr><td><b>${esc(S.cmp?S.cmp():'')}</b></td></tr></table>`}
+    else if(sec.tipo==='lista'){
+      (S.lista[sec.id]||[]).forEach((it,i)=>{
+        h+=`<table><tr><td colspan="2"><b>${esc(sec.rotulo)} ${i+1}</b></td></tr>`+sec.campos.map(f=>`<tr><td style="width:34%"><b>${esc(f.l)}</b></td><td>${esc(f.tipo==='dt'?fmt(it[f.id]):it[f.id])}</td></tr>`).join('');
+        if((it.fotos||[]).length)h+=`<tr><td colspan="2">${it.fotos.map(f=>`<img class="foto" src="${f.thumb}"><div class="hash">${esc(f.nome)} — SHA-256: ${f.sha256}</div>`).join('')}</td></tr>`;
+        if(it.hashArq)h+=`<tr><td colspan="2"><div class="hash">${esc(it.hashArq.nome)}<br>SHA-256: ${it.hashArq.sha256}<br>SHA-1: ${it.hashArq.sha1}</div></td></tr>`;
+        h+='</table>';
+        if(sec.assin)sec.assin.forEach((l,j)=>{h+=`<div class="assin">${it['s'+j]?`<img src="${it['s'+j]}"><br>`:'<br><br>'}________________<br>${esc(l)}</div>`});
+      });
+    }else if(sec.tipo==='assin'){
+      sec.itens.forEach(x=>{h+=`<div class="assin">${S.ass[x.id]?`<img src="${S.ass[x.id]}"><br>`:'<br><br>'}________________<br>${esc(x.nome?(S.nomes[x.id]||''):'')}${x.nome?'<br>':''}${esc(x.l)}</div>`});
+    }
+  });
+  const eventos=TRILHA[id];
+  h+='<h2>Trilha de eventos</h2><table><tr><th style="width:24%">Data e hora</th><th>Evento</th></tr>'+eventos.map(x=>`<tr><td>${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')+'</table>';
+  const base=JSON.stringify({v:S.v,arq:todosArquivos(id).map(c=>[c.nome,c.sha256,c.sha1]),chk:S.chk,urls:S.urls,gps:S.gps,lista:Object.fromEntries(Object.entries(S.lista).map(([k,l])=>[k,l.map(it=>Object.fromEntries(Object.entries(it).filter(([a])=>!/^s\d$/.test(a)&&a!=='fotos')))]))});
+  const cod=await sha256Texto(base);
+  h+=`<p style="font-size:9pt;margin-top:12px"><b>Código de integridade do conteúdo (SHA-256 dos dados preenchidos e dos hashes dos arquivos):</b></p><div class="hash">${cod}</div>
+  <p style="font-size:9pt">Termo gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho utilizado. Este relógio não substitui carimbo do tempo certificado. Os hashes foram calculados no momento do anexo e permitem verificar que os arquivos não foram alterados desde então.</p>`;
+  $imp().innerHTML=h;
+  const imgs=[...$imp().querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>i.onload=r)));
+  window.print();
+}
+const $imp=()=>document.getElementById('imp');
+
+/* ================= verificar integridade ================= */
+function montaVerificar(){
+  const v=el('div',{class:'view',id:'v-verificar'});
+  v.append(el('header',{},[el('button',{class:'back',type:'button',onclick:()=>mostra('home')},'← Início'),el('h1',{},'Verificar integridade')]));
+  const main=el('main');main.append(guiaDetails('verificar'));const s1=el('section');
+  s1.append(el('h2',{},'1. Hashes esperados'),
+    el('small',{},'Cole os hashes do termo (SHA-256 ou SHA-1) ou o conteúdo do arquivo "resumo-hashes.txt". Também pode carregar o .txt.'));
+  const ta=el('textarea',{style:'min-height:110px',placeholder:'Cole aqui'});
+  const ft=el('input',{type:'file',accept:'.txt,text/plain',style:'display:none'});
+  ft.onchange=async()=>{if(ft.files[0])ta.value=await ft.files[0].text()};
+  s1.append(ta,el('div',{class:'row'},[el('button',{class:'s',type:'button',onclick:()=>ft.click()},'Carregar .txt'),ft]));
+  const s2=el('section');s2.append(el('h2',{},'2. Arquivos a conferir'));
+  const fi=el('input',{type:'file',multiple:'multiple',style:'display:none'});const res=el('div');let rows=[];
+  const desenha=()=>{res.innerHTML='';rows.forEach(r=>{res.append(el('div',{class:'card'},[el('h3',{},r.nome),el('small',{},tam(r.tam)),
+    el('div',{class:'hash',html:`SHA-256: ${r.sha256}<br>SHA-1: ${r.sha1}`}),el('div',{class:'res '+r.cls},r.msg)]))})};
+  const confere=()=>{const set=new Set((ta.value.toLowerCase().match(/\b[0-9a-f]{64}\b|\b[0-9a-f]{40}\b/g))||[]);
+    rows.forEach(r=>{if(!set.size){r.cls='nd';r.msg='Informe os hashes esperados no passo 1.';return}
+      if(set.has(r.sha256)||set.has(r.sha1)){r.cls='ok';r.msg='✔ ÍNTEGRO: o hash confere com o informado.'}else{r.cls='er';r.msg='✘ NÃO CONFERE: o arquivo é diferente do original ou o hash informado é de outro arquivo.'}});desenha()};
+  fi.onchange=async e=>{for(const f of e.target.files){const r={nome:f.name,tam:f.size,sha256:'calculando...',sha1:'',cls:'nd',msg:'Calculando...'};rows.push(r);desenha();
+    Object.assign(r,await hashArquivo(f,p=>{r.msg='Calculando '+p+'%';desenha()}));vlog('Arquivo verificado: '+f.name+' — SHA-256 '+r.sha256.slice(0,16)+'…');confere()}e.target.value=''};
+  ta.oninput=confere;
+  s2.append(el('div',{class:'row'},[el('button',{class:'o',type:'button',onclick:()=>fi.click()},'+ Escolher arquivo(s)'),fi]),res,
+    el('div',{class:'row'},[el('button',{type:'button',onclick:async()=>{
+      vlog('Relatório de verificação gerado');
+      let h=`<h1>RELATÓRIO DE VERIFICAÇÃO DE INTEGRIDADE<br><span style="font-size:11pt">Princípio da mesmidade</span></h1><table><tr><th>Arquivo</th><th>Hash calculado</th><th>Resultado</th></tr>`+rows.map(r=>`<tr><td>${esc(r.nome)}<br>${tam(r.tam)}</td><td><div class="hash">SHA-256: ${r.sha256}<br>SHA-1: ${r.sha1}</div></td><td>${esc(r.msg)}</td></tr>`).join('')+`</table><h2>Hashes informados</h2><div class="hash">${esc(ta.value)}</div><h2>Trilha de eventos</h2><table>`+TRILHA.verificar.map(x=>`<tr><td style="width:24%">${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')+`</table><p style="font-size:9pt">Gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}). Verificação feita no aparelho, sem envio de dados.</p>`;
+      $imp().innerHTML=h;window.print()}},'Gerar relatório em PDF')]));
+  const s3=el('section');s3.append(el('h2',{},'Trilha de eventos'),el('div',{class:'trilha'}));
+  TRILHA.verificar=[];const vlog=m=>{TRILHA.verificar.push({t:new Date(),m});const b=s3.querySelector('.trilha');b.innerHTML='';TRILHA.verificar.forEach(x=>b.append(el('div',{},x.t.toLocaleString('pt-BR')+' — '+x.m)))};
+  main.append(s1,s2,s3);v.append(main);return v}
+
+
+/* ================= guia passo a passo ================= */
+const C={az:'#12326b',ou:'#c9a227',cz:'#d5dbe8',vm:'#a02020',vd:'#1b7a3a'};
+const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="9" fill="${C.ou}"/><text x="${x}" y="${y+4}" font-size="11" font-weight="700" text-anchor="middle" fill="#222">${n}</text>`;
+const FIG={
+ tela:`<svg viewBox="0 0 360 240" role="img" aria-label="Exemplo de página com cinco pontos numerados"><rect x="20" y="8" width="140" height="224" rx="16" fill="#fff" stroke="${C.az}" stroke-width="3"/>
+ <text x="90" y="28" font-size="9" text-anchor="middle" fill="#333">10:32</text>
+ <rect x="30" y="36" width="120" height="14" rx="7" fill="#eef1f7"/><text x="90" y="46" font-size="7" text-anchor="middle" fill="#445">rede-social.exemplo/p/AbC123</text>
+ <circle cx="42" cy="66" r="8" fill="${C.cz}"/><text x="56" y="69" font-size="8" fill="#222">@usuario_exemplo</text>
+ <rect x="30" y="80" width="120" height="86" fill="${C.cz}"/><path d="M40 156 L70 118 L90 140 L110 110 L140 156Z" fill="#9fb0d0"/><circle cx="130" cy="96" r="7" fill="${C.ou}"/>
+ <rect x="30" y="174" width="90" height="5" fill="${C.cz}"/><rect x="30" y="185" width="110" height="5" fill="${C.cz}"/><text x="30" y="205" font-size="7" fill="#445">12 dez 2026 · 24 comentários</text>
+ <g stroke="${C.ou}" stroke-dasharray="3"><line x1="160" y1="25" x2="180" y2="25"/><line x1="160" y1="43" x2="180" y2="43"/><line x1="160" y1="66" x2="180" y2="66"/><line x1="160" y1="123" x2="180" y2="123"/><line x1="160" y1="203" x2="180" y2="203"/></g>
+ ${num(190,25,1)}${num(190,43,2)}${num(190,66,3)}${num(190,123,4)}${num(190,203,5)}
+ <g font-size="11" fill="#222"><text x="206" y="29">Hora do celular</text><text x="206" y="47">Endereço (URL)</text><text x="206" y="70">Nome do perfil (@)</text><text x="206" y="127">Foto ou imagem</text><text x="206" y="207">Data e comentários</text></g></svg>`,
+ gravar:`<svg viewBox="0 0 360 190" role="img" aria-label="Celular gravando a tela e rolando devagar"><rect x="120" y="8" width="100" height="176" rx="14" fill="#fff" stroke="${C.az}" stroke-width="3"/>
+ <rect x="130" y="30" width="80" height="60" fill="${C.cz}"/><rect x="130" y="100" width="80" height="6" fill="${C.cz}"/><rect x="130" y="114" width="60" height="6" fill="${C.cz}"/><rect x="130" y="128" width="70" height="6" fill="${C.cz}"/>
+ <circle cx="196" cy="20" r="5" fill="${C.vm}"/><text x="186" y="23" font-size="8" text-anchor="end" fill="${C.vm}" font-weight="700">GRAVANDO</text>
+ <path d="M250 50 L250 140" stroke="${C.ou}" stroke-width="4"/><path d="M240 130 L250 146 L260 130Z" fill="${C.ou}"/><text x="270" y="95" font-size="11" fill="#222">Role</text><text x="270" y="110" font-size="11" fill="#222">devagar</text>
+ <text x="20" y="95" font-size="11" fill="#222">Pare 2</text><text x="20" y="110" font-size="11" fill="#222">segundos</text><text x="20" y="125" font-size="11" fill="#222">em cada parte</text></svg>`,
+ aviao:`<svg viewBox="0 0 360 190" role="img" aria-label="Celular em modo avião e chip removido"><rect x="30" y="10" width="90" height="170" rx="14" fill="#fff" stroke="${C.az}" stroke-width="3"/>
+ <path d="M75 70 L108 88 L108 96 L82 90 L80 108 L90 116 L90 122 L75 117 L60 122 L60 116 L70 108 L68 90 L42 96 L42 88Z" fill="${C.az}"/>
+ <text x="75" y="150" font-size="10" text-anchor="middle" fill="#222">Modo avião</text>
+ <rect x="160" y="50" width="50" height="64" rx="6" fill="${C.cz}" stroke="${C.az}" stroke-width="2"/><path d="M160 66 L172 50" stroke="${C.az}" stroke-width="2"/><rect x="176" y="70" width="24" height="24" fill="${C.ou}"/><path d="M155 45 L215 120 M215 45 L155 120" stroke="${C.vm}" stroke-width="5"/>
+ <text x="185" y="145" font-size="10" text-anchor="middle" fill="#222">Tirar o chip</text>
+ <rect x="260" y="55" width="80" height="80" rx="8" fill="#555"/><text x="300" y="90" font-size="10" text-anchor="middle" fill="#fff">Bolsa</text><text x="300" y="104" font-size="10" text-anchor="middle" fill="#fff">Faraday</text><text x="300" y="150" font-size="10" text-anchor="middle" fill="#222">ou guardar na</text><text x="300" y="163" font-size="10" text-anchor="middle" fill="#222">bolsa especial</text></svg>`,
+ lacre:`<svg viewBox="0 0 360 190" role="img" aria-label="Embalagem lacrada com etiqueta"><rect x="70" y="30" width="150" height="140" rx="6" fill="#fff" stroke="${C.az}" stroke-width="3"/>
+ <rect x="70" y="30" width="150" height="20" fill="${C.cz}"/><rect x="115" y="75" width="60" height="80" rx="8" fill="${C.az}" opacity=".85"/><rect x="123" y="85" width="44" height="52" fill="#9fb0d0"/>
+ <rect x="230" y="50" width="100" height="60" rx="4" fill="${C.ou}"/><text x="280" y="75" font-size="11" font-weight="700" text-anchor="middle" fill="#222">LACRE</text><text x="280" y="95" font-size="11" text-anchor="middle" fill="#222">Nº _____</text>
+ <path d="M220 60 L232 70" stroke="#222" stroke-width="2"/><text x="280" y="140" font-size="10" text-anchor="middle" fill="#222">Anote o número do</text><text x="280" y="153" font-size="10" text-anchor="middle" fill="#222">lacre no app</text></svg>`,
+ hash:`<svg viewBox="0 0 360 150" role="img" aria-label="Arquivo gera um código único"><rect x="20" y="30" width="60" height="80" rx="6" fill="#fff" stroke="${C.az}" stroke-width="3"/><path d="M60 30 L80 50 L60 50Z" fill="${C.cz}"/><text x="50" y="86" font-size="10" text-anchor="middle" fill="${C.az}">vídeo</text>
+ <path d="M95 70 L150 70" stroke="${C.ou}" stroke-width="4"/><path d="M148 60 L165 70 L148 80Z" fill="${C.ou}"/>
+ <rect x="175" y="45" width="165" height="50" rx="8" fill="#eef4ff" stroke="${C.az}" stroke-width="2"/><text x="257" y="66" font-size="10" text-anchor="middle" font-family="monospace" fill="${C.az}">a3f91c0b…7d42e</text><text x="257" y="84" font-size="9" text-anchor="middle" fill="#445">código único (hash)</text>
+ <text x="180" y="130" font-size="10" fill="#222">Se o arquivo mudar 1 só detalhe, o código muda por completo.</text></svg>`,
+ comparar:`<svg viewBox="0 0 360 200" role="img" aria-label="Comparação de códigos iguais e diferentes"><rect x="20" y="15" width="130" height="34" rx="6" fill="#eef4ff" stroke="${C.az}"/><text x="85" y="37" font-size="10" text-anchor="middle" font-family="monospace">a3f91c…7d42e</text>
+ <text x="175" y="38" font-size="20" font-weight="700" fill="${C.vd}">=</text><rect x="200" y="15" width="130" height="34" rx="6" fill="#eef4ff" stroke="${C.az}"/><text x="265" y="37" font-size="10" text-anchor="middle" font-family="monospace">a3f91c…7d42e</text>
+ <rect x="20" y="58" width="310" height="28" rx="6" fill="#e4f5ea" stroke="${C.vd}"/><text x="175" y="77" font-size="12" font-weight="700" text-anchor="middle" fill="${C.vd}">✔ ÍNTEGRO: é o mesmo arquivo</text>
+ <rect x="20" y="105" width="130" height="34" rx="6" fill="#eef4ff" stroke="${C.az}"/><text x="85" y="127" font-size="10" text-anchor="middle" font-family="monospace">a3f91c…7d42e</text>
+ <text x="175" y="128" font-size="20" font-weight="700" fill="${C.vm}">≠</text><rect x="200" y="105" width="130" height="34" rx="6" fill="#eef4ff" stroke="${C.az}"/><text x="265" y="127" font-size="10" text-anchor="middle" font-family="monospace">9be200…15c8a</text>
+ <rect x="20" y="148" width="310" height="28" rx="6" fill="#fbe6e6" stroke="${C.vm}"/><text x="175" y="167" font-size="12" font-weight="700" text-anchor="middle" fill="${C.vm}">✘ NÃO CONFERE: arquivo diferente</text></svg>`,
+ entrega:`<svg viewBox="0 0 360 170" role="img" aria-label="Pessoa entrega o arquivo a quem recebe"><circle cx="60" cy="50" r="18" fill="${C.cz}" stroke="${C.az}" stroke-width="2"/><rect x="40" y="72" width="40" height="60" rx="10" fill="${C.cz}" stroke="${C.az}" stroke-width="2"/>
+ <circle cx="300" cy="50" r="18" fill="${C.ou}" stroke="${C.az}" stroke-width="2"/><rect x="280" y="72" width="40" height="60" rx="10" fill="${C.ou}" stroke="${C.az}" stroke-width="2"/>
+ <rect x="150" y="75" width="60" height="22" rx="4" fill="${C.az}"/><rect x="210" y="81" width="14" height="10" fill="${C.ou}"/><text x="180" y="90" font-size="9" text-anchor="middle" fill="#fff">pendrive</text>
+ <path d="M95 86 L140 86" stroke="${C.ou}" stroke-width="3"/><path d="M236 86 L275 86" stroke="${C.ou}" stroke-width="3"/>
+ <text x="60" y="155" font-size="10" text-anchor="middle" fill="#222">Quem entrega</text><text x="300" y="155" font-size="10" text-anchor="middle" fill="#222">Quem recebe</text></svg>`,
+ assin:`<svg viewBox="0 0 360 130" role="img" aria-label="Assinatura com o dedo na tela"><rect x="40" y="15" width="280" height="70" rx="8" fill="#fff" stroke="#7a869f" stroke-dasharray="5"/><path d="M70 60 C90 20 110 80 130 45 C150 20 165 75 190 50 C210 35 230 70 260 40" stroke="${C.az}" stroke-width="3" fill="none"/>
+ <text x="180" y="110" font-size="11" text-anchor="middle" fill="#222">Assine com o dedo (ou o mouse) dentro do quadro</text></svg>`
+};
+const GK={apreensao:'apreensao',copia:'copia',internet:'internet',video:'video'};
+const P=(t,x,ex,fig)=>({t,x,ex,fig});
+const GUIA={
+ internet:{sit:'Vi algo na internet e quero guardar',passos:[
+  P('Prepare o celular','Veja se a hora do celular está certa. Ela vai aparecer na gravação.','Exemplo: Configurações > Data e hora > "Automático" ligado.'),
+  P('Não mexa na página','Só olhe. Não curta, não comente, não siga o perfil e não mande mensagem.','Se o perfil for privado ou pedir login, pare e veja a regra da sua unidade.'),
+  P('Grave a tela, sem cortes','Ligue a gravação de tela do celular ANTES de abrir a página. Mostre, nesta ordem: a hora, o endereço, o perfil, a foto, a legenda, a data e os comentários. Role devagar.','Exemplo: comece no topo da página, role um pouco, pare 2 segundos em cada parte.','gravar'),
+  P('Mostre estes pontos na gravação','Confira se aparecem: 1 hora, 2 endereço, 3 nome do perfil, 4 a foto, 5 a data e os comentários.','','tela'),
+  P('Tire prints também','Tire prints das mesmas telas, como reforço.','Na maioria dos celulares: botão de ligar + botão de baixar o volume, juntos.'),
+  P('Copie o endereço e o nome do perfil','Toque na barra de endereço e copie. Anote o @ do perfil.','Exemplo de endereço: https://rede-social.exemplo/p/AbC123/  ·  Exemplo de perfil: @usuario_exemplo'),
+  P('Abra o app e preencha','Toque em "Coleta na internet (conteúdo público)". Preencha o que souber. O que não souber, deixe em branco.'),
+  P('Anexe os arquivos','Toque em "+ Anexar arquivo" e escolha a gravação e os prints. O app mostra o código (hash) de cada um.','Não renomeie nem edite os arquivos depois.','hash'),
+  P('Confira e assine','Marque o que você fez e assine com o dedo.','','assin'),
+  P('Gere o PDF e guarde','Toque em "Gerar PDF / Imprimir" e depois em "Baixar resumo dos hashes". Guarde os arquivos originais juntos, na mesma pasta.')]},
+ video:{sit:'Uma pessoa me trouxe um vídeo',passos:[
+  P('Receba e assista junto','Veja o vídeo com a pessoa. Não edite, não corte e não peça para apagar nada.'),
+  P('Pergunte e anote a origem','Quem gravou, quando, onde, com qual celular e como o vídeo chegou até ela.','Exemplo: "Gravei com o meu celular, ontem à noite, na rua da escola, e passei por cabo."'),
+  P('Peça o arquivo original','O melhor é copiar direto do celular (cabo) ou por pendrive. Evite o que veio por WhatsApp, porque ele diminui a qualidade e muda o arquivo.','','entrega'),
+  P('Anexe no app','Toque em "Recebimento de vídeo ou arquivo" e anexe o arquivo. O app mostra o código (hash). Faça isso na frente da pessoa.','','hash'),
+  P('Guarde o original','Guarde o original sem mexer e trabalhe só numa cópia. Anote onde ficou guardado.'),
+  P('Assinem o termo','A pessoa, você e, se houver, uma testemunha.','','assin'),
+  P('Oriente a pessoa','Peça que ela NÃO apague o vídeo do celular dela, por enquanto.')]},
+ apreensao:{sit:'Apreendi um celular ou computador',passos:[
+  P('Mexa o mínimo','Não explore o aparelho. Tire fotos de como ele está (tela, laterais, capa, onde estava).'),
+  P('Isole da internet','Coloque em modo avião, tire o chip ou use a bolsa que bloqueia o sinal (bolsa de Faraday). Isso evita que apaguem o aparelho de longe.','Anote a HORA em que isolou: ela vai no termo.','aviao'),
+  P('Marque o que fez','No app, toque em "Apreensão e isolamento de dispositivo" e marque as medidas adotadas.'),
+  P('Lacre','Coloque numa embalagem, lacre e anote o número do lacre.','Exemplo: Embalagem: saco plástico transparente. Lacre: o número que está na etiqueta.','lacre'),
+  P('Fotografe','No app, toque em "Tirar / anexar foto" e fotografe o aparelho lacrado.'),
+  P('Assine','Você e, se houver, o dono do aparelho ou uma testemunha.','','assin')]},
+ copia:{sit:'Fiz uma cópia forense (espelhamento)',passos:[
+  P('Entenda o que o app faz','O app NÃO faz a cópia. Quem faz é o programa forense e o equipamento que bloqueia gravação (bloqueador). O app guarda o registro e confere os códigos.'),
+  P('Anote a origem','Descreva o aparelho ou disco de origem, o número de série e o hash da origem.'),
+  P('Anote a ferramenta','Nome e versão do programa, tipo de arquivo gerado e o bloqueador usado.','Exemplo: Programa "X", versão "Y"; bloqueador por hardware.'),
+  P('Coloque o hash da cópia','Digite ou use "Calcular a partir de um arquivo". O app compara na hora.','','comparar'),
+  P('Escreva o passo a passo','Descreva o que foi feito, para outro perito conseguir repetir e chegar no mesmo resultado.'),
+  P('Assine e gere o PDF','Perito e, se houver, quem acompanhou.')]},
+ objeto:{sit:'Preciso preencher a ficha do vestígio (FAV)',passos:[
+  P('Preencha o primeiro custodiante','É quem coletou o vestígio: nome, cargo, unidade e CPF. Assine na tela.','','assin'),
+  P('Informe a coleta','Data, hora, número do lacre, procedimento vinculado e local da coleta. O GPS é opcional.','Se houver REP ou código do vestígio, anote também.'),
+  P('Escolha a natureza e descreva','Arma de fogo, munição, mídia ou aparelho digital, ou outro objeto. Descreva o que é, em linguagem simples.','Exemplo: "Celular preto com capa azul, tela trincada, encontrado sobre a mesa da sala."'),
+  P('Fotografe o vestígio','Tire foto como ele foi encontrado, ANTES de coletar, e depois, já embalado e lacrado.','','lacre'),
+  P('Acondicione e lacre','Cada vestígio vai em embalagem própria, com lacre de número próprio. Escolha o tipo de embalagem e anote o número do lacre.','','lacre'),
+  P('Registre cada transferência','Sempre que o vestígio trocar de mãos, toque em "+ Adicionar transferência". Quem recebe confere a embalagem e o número do lacre antes de assinar.','','entrega'),
+  P('Se abrir a embalagem, registre','Toque em "+ Adicionar abertura": quem abriu, para quê e o novo lacre. Guarde o lacre rompido dentro da nova embalagem.'),
+  P('Gere o PDF','Confira os avisos da tela, gere o PDF e guarde os arquivos das fotos.')]},
+ verificar:{sit:'Quero conferir se um arquivo é o mesmo de antes',passos:[
+  P('Cole o código do termo','Em "Verificar integridade", cole o hash que está no termo, ou carregue o arquivo "resumo-hashes.txt".'),
+  P('Escolha o arquivo','Toque em "+ Escolher arquivo(s)". O app calcula o código do arquivo.'),
+  P('Leia o resultado','Verde "ÍNTEGRO" quer dizer que é o mesmo arquivo. Vermelho "NÃO CONFERE" quer dizer que é diferente.','','comparar'),
+  P('Gere o relatório','Toque em "Gerar relatório em PDF" para guardar a conferência.')]}
+};
+function guiaPassos(key){
+  const w=el('div',{class:'corpo'});
+  GUIA[key].passos.forEach((p,i)=>{
+    const d=el('div',{class:'passo'},[el('div',{class:'num'},String(i+1))]);
+    const c=el('div',{style:'flex:1;min-width:0'},[el('h4',{},p.t),el('p',{},p.x)]);
+    if(p.ex)c.append(el('div',{class:'ex'},p.ex));
+    if(p.fig)c.append(el('div',{class:'fig',html:FIG[p.fig]}));
+    d.append(c);w.append(d)});
+  return w}
+function guiaDetails(key){const d=el('details',{class:'guia'},[el('summary',{},'❓ Como fazer, passo a passo')]);d.append(guiaPassos(key));return d}
+function montaGuiaGeral(){
+  const v=el('div',{class:'view',id:'v-guia'});
+  v.append(el('header',{},[el('button',{class:'back',type:'button',onclick:()=>mostra('home')},'← Início'),el('h1',{},'Como usar: o que fazer em cada situação')]));
+  const main=el('main');
+  [['internet','internet'],['video','video'],['apreensao','apreensao'],['copia','copia'],['objeto','fav'],['verificar','verificar']].forEach(([k,tela])=>{
+    const d=el('details',{class:'sit'},[el('summary',{},GUIA[k].sit)]);d.append(guiaPassos(k));
+    const c=d.querySelector('.corpo');c.append(el('div',{class:'row'},[el('button',{type:'button',onclick:()=>mostra(tela)},'Abrir esta tela')]));
+    main.append(d)});
+  v.append(main);return v}
+
+
+/* ================= FAV (modelo da Diretriz nº 008/2024-PM/3, Anexo A) ================= */
+const FAV_EMBAL=['—','Envelope de segurança com lacre numerado','Embalagem plástica (zip lock) com lacre','Caixa de papelão lacrada','Envelope de papel lacrado','Frasco com tampa lacrado','Lacre ou etiqueta lacre numerada direto no objeto (vestígio grande)','Outra'];
+const FAV_TIPOS=[['','—'],['arma','Arma de fogo'],['municao','Munição ou elementos de munição'],['midia','Mídia ou aparelho digital'],['outro','Outro objeto']];
+const FAV_TXT={arma:'Arma de fogo',municao:'Munição ou elementos de munição',midia:'Mídia ou aparelho digital',outro:'Outro objeto'};
+const cpfMask=v=>{const d=String(v||'').replace(/\D/g,'').slice(0,11);if(d.length>9)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9);if(d.length>6)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6);if(d.length>3)return d.slice(0,3)+'.'+d.slice(3);return d};
+const dBR=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?`${m[3]}/${m[2]}/${m[1]}`:(v||'')};
+const dh=(d,h)=>{const a=dBR(d);return a?(h?a+' às '+h:a):(h||'')};
+const FAV={timbre:'cg',cmd:'',unidade:'',pNome:'',pCargo:'',pUnid:'',pCpf:'',pAss:'',data:'',hora:'',lacre:'',rep:'',uvinc:'',proc:'',local:'',tipo:'',marca:'',calibre:'',serie:'',descr:'',embal:'—',midiaIso:'',movs:[],abert:[],fotos:[],hashes:[],brancos:0,gps:''};
+function favCampo(obj,key,label,o={}){
+  const w=el('div',{class:'f'});w.append(el('label',{},label));
+  let c;
+  if(o.t==='area')c=el('textarea');
+  else if(o.op){c=el('select',{},o.op.map(x=>el('option',{value:Array.isArray(x)?x[0]:x},Array.isArray(x)?x[1]:x)))}
+  else{c=el('input',{type:o.t||'text'});if(o.ph)c.setAttribute('placeholder',o.ph)}
+  c.value=obj[key]||'';
+  c.oninput=c.onchange=()=>{if(o.cpf){const p=cpfMask(c.value);if(p!==c.value)c.value=p}obj[key]=c.value;favAvisos()};
+  w.append(c);return w}
+function favAssin(obj,key,label,S,tela){
+  const w=el('div',{},[el('label',{},label)]);const c=el('canvas',{class:'sig'});const bt=el('button',{class:'s',type:'button'},'Limpar');w.append(c,bt);
+  const ini=()=>{const l=pad(c,obj[key],(v,n)=>{obj[key]=v;if(n)log(tela,'Assinatura registrada: '+label)});bt.onclick=l};
+  if(S._ok)setTimeout(ini,0);else S._pads.push(ini);return w}
+function favLista(S,arr,nome,campos,sigLabel,novo,addTxt,refresh){
+  const wrap=el('div');const list=el('div');
+  const desenha=()=>{list.innerHTML='';arr.forEach((m,i)=>{
+    const d=el('div',{class:'card'});d.append(el('h3',{},nome+' '+(i+1)));
+    const g=el('div',{class:'g'});campos.forEach(c=>g.append(favCampo(m,c.k,c.l,c)));d.append(g);
+    if(sigLabel)d.append(favAssin(m,'ass',sigLabel,S,'fav'));
+    d.append(el('div',{class:'row'},[el('button',{class:'r',type:'button',onclick:()=>{arr.splice(i,1);log('fav',nome+' '+(i+1)+' removida');desenha();favAvisos()}},'Remover')]));
+    list.append(d)});};
+  wrap.append(list,el('button',{class:'o',type:'button',onclick:()=>{arr.push(novo());log('fav',nome+' adicionada');desenha();favAvisos()}},addTxt));
+  desenha();return wrap}
+function favAvisos(){
+  const box=document.getElementById('fav-avisos');if(!box)return;const F=FAV,L=[];
+  const mv=F.movs.filter(m=>m.nome||m.cpf||m.lacre||m.razao||m.ass);
+  mv.forEach((m,n)=>{
+    if(!(m.nome||'').trim()||!(m.cpf||'').trim())L.push(['w','Transferência '+(n+1)+': informe nome e CPF de quem recebeu.']);
+    if(!(m.lacre||'').trim())L.push(['w','Transferência '+(n+1)+': informe o número do lacre conferido no recebimento.']);
+    else if((F.lacre||'').trim()&&m.lacre.trim()!==F.lacre.trim()&&!F.abert.length)L.push(['w','Transferência '+(n+1)+': o lacre ('+m.lacre.trim()+') é diferente do lacre da coleta ('+F.lacre.trim()+'), mas não há abertura de embalagem registrada.']);});
+  F.abert.forEach((m,n)=>{if(!(m.resp||'').trim()||!(m.fin||'').trim()||!(m.lacre||'').trim())L.push(['w','Abertura '+(n+1)+': informe o responsável, a finalidade e o novo lacre.'])});
+  if(!F.fotos.some(x=>x.thumb))L.push(['i','Fotografe o vestígio no local, como foi encontrado, antes de coletar (fixação, art. 158-B, III, do CPP).']);
+  if(F.tipo==='arma'||F.tipo==='municao')L.push(['i','Arma de fogo: desmunicie antes de acondicionar. Arma, carregadores e munições vão em embalagens e lacres distintos, cada um com a sua ficha (POP 100.31). Em local de crime, a coleta é do perito oficial.']);
+  if(F.tipo==='midia')L.push(['i','Aparelho digital: isole de redes (modo avião, retirada do chip ou bolsa de Faraday) e anote a medida adotada.']);
+  L.push(['i','Quem recebe confere a integridade da embalagem e do lacre e se o número confere com a ficha, antes de assinar (Diretriz 008/2024, item 8).']);
+  L.push(['i','Se a embalagem for aberta, registre a abertura com o novo lacre e guarde o lacre rompido dentro da nova embalagem (CPP, art. 158-D, § 4º e § 5º).']);
+  box.innerHTML='';L.forEach(([t,x])=>box.append(el('div',{class:'aviso'},(t==='w'?'⚠ ':'ℹ ')+x)))}
+function montaFAV(){
+  const S=estado('fav');S._pads=[];TRILHA.fav=TRILHA.fav||[];const F=FAV;
+  const v=el('div',{class:'view',id:'v-fav'});
+  v.append(el('header',{},[el('button',{class:'back',type:'button',onclick:()=>mostra('home')},'← Início'),el('h1',{},'Ficha de vestígio (FAV)')]));
+  const main=el('main');main.append(guiaDetails('objeto'));
+  const sec=(t,...k)=>{const s=el('section');if(t)s.append(el('h2',{},t));k.forEach(x=>s.append(x));main.append(s);return s};
+  const grid=(...k)=>el('div',{class:'g'},k);
+  const sTim=sec('Timbre da ficha',grid(favCampo(F,'timbre','Cabeçalho',{op:[['cg','Corregedoria-Geral (padrão)'],['outra','Outra unidade']]})));
+  const outra=el('div',{class:'g'},[favCampo(F,'cmd','Comando (opcional)'),favCampo(F,'unidade','Unidade')]);sTim.append(outra);
+  const tg=()=>outra.style.display=F.timbre==='outra'?'grid':'none';tg();sTim.addEventListener('change',tg);
+  sec('1) Primeiro custodiante',grid(favCampo(F,'pNome','Nome'),favCampo(F,'pCargo','Cargo'),favCampo(F,'pUnid','Unidade'),favCampo(F,'pCpf','CPF',{cpf:true})),favAssin(F,'pAss','Assinatura',S,'fav'));
+  // 2) coleta
+  const sColeta=sec('2) Informações da coleta');
+  const gps=el('small',{},'Opcional. Usa o GPS do próprio aparelho, sem custo e sem enviar a servidor.');
+  const extra=el('div',{class:'g'});
+  const pintaExtra=()=>{extra.innerHTML='';
+    if(F.tipo==='arma'){extra.append(favCampo(F,'marca','Marca'),favCampo(F,'calibre','Calibre'),favCampo(F,'serie','Nº de série'))}
+    if(F.tipo==='municao')extra.append(favCampo(F,'calibre','Calibre'));
+    if(F.tipo==='midia'){extra.append(favCampo(F,'marca','Marca / modelo'),favCampo(F,'serie','IMEI / nº de série'),favCampo(F,'midiaIso','Isolamento de redes aplicado',{op:['','Modo avião','Chip (SIM) removido','Bolsa de Faraday','Aparelho desligado','Nenhum']}))}};
+  const gTipo=favCampo(F,'tipo','Natureza do vestígio',{op:FAV_TIPOS});gTipo.querySelector('select').addEventListener('change',()=>{pintaExtra();pintaHash();favAvisos()});
+  sColeta.append(grid(favCampo(F,'data','Data',{t:'date'}),favCampo(F,'hora','Hora',{t:'time'}),favCampo(F,'lacre','Nº do lacre'),favCampo(F,'rep','REP ou código do vestígio'),favCampo(F,'uvinc','Unidade policial ou judicial vinculada'),favCampo(F,'proc','Procedimento vinculado'),favCampo(F,'local','Local da coleta')),
+    el('div',{class:'row'},[el('button',{class:'s',type:'button',onclick:()=>{
+      if(!navigator.geolocation){gps.textContent='Este aparelho não oferece localização.';return}
+      gps.textContent='Obtendo localização...';
+      navigator.geolocation.getCurrentPosition(p=>{F.gps=`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)} (precisão aproximada de ${Math.round(p.coords.accuracy)} m)`;gps.textContent='✔ '+F.gps;log('fav','Localização registrada')},()=>gps.textContent='Não foi possível obter a localização.',{enableHighAccuracy:true,timeout:15000})}},'📍 Registrar localização (GPS)'),gps]),
+    grid(gTipo),extra,grid(favCampo(F,'descr','Descrição do(s) vestígio(s)',{t:'area'}),favCampo(F,'embal','Embalagem',{op:FAV_EMBAL})));
+  pintaExtra();
+  // hash de arquivo digital (mídia)
+  const hbox=el('div');const hl=el('div');
+  const pintaHash=()=>{hbox.innerHTML='';if(F.tipo!=='midia')return;
+    hl.innerHTML=F.hashes.map(h=>`<div class="hash"><b>${esc(h.nome)}</b><br>SHA-256: ${h.sha256}<br>SHA-1: ${h.sha1}</div>`).join('');
+    const fi=el('input',{type:'file',style:'display:none'});fi.onchange=async()=>{const f=fi.files[0];if(!f)return;const h=await hashArquivo(f);F.hashes.push({nome:f.name,...h});log('fav','Hash de arquivo digital: '+f.name+' — SHA-256 '+h.sha256.slice(0,16)+'…');pintaHash()};
+    hbox.append(el('small',{},'Se você tem um arquivo do aparelho (por exemplo uma cópia), calcule o hash aqui.'),el('div',{class:'row'},[el('button',{class:'s',type:'button',onclick:()=>fi.click()},'#️⃣ Calcular hash de arquivo digital'),fi]),hl)};
+  sColeta.append(hbox);pintaHash();
+  // 3) transferências
+  const sT=sec('3) Transferências de custódia (recebido por)');
+  sT.append(favLista(S,F.movs,'Movimentação',[{k:'nome',l:'Nome'},{k:'cpf',l:'CPF',cpf:true},{k:'data',l:'Data',t:'date'},{k:'hora',l:'Hora',t:'time'},{k:'cargo',l:'Cargo'},{k:'unid',l:'Unidade'},{k:'razao',l:'Razão da movimentação'},{k:'lacre',l:'Lacre'}],'Assinatura de quem recebeu',()=>({nome:'',cpf:'',data:'',hora:'',cargo:'',unid:'',razao:'',lacre:'',ass:''}),'+ Adicionar transferência'));
+  sT.append(grid(favCampo(F,'brancos','Linhas em branco para preencher à mão (opcional)',{t:'number'})));
+  // 4) abertura
+  sec('4) Registro de abertura de embalagem',favLista(S,F.abert,'Abertura',[{k:'resp',l:'Responsável pela abertura (nome)'},{k:'cpf',l:'CPF',cpf:true},{k:'fin',l:'Finalidade'},{k:'lacre',l:'Novo lacre'},{k:'data',l:'Data',t:'date'},{k:'hora',l:'Hora',t:'time'}],'Assinatura de quem abriu',()=>({resp:'',cpf:'',fin:'',lacre:'',data:'',hora:'',ass:''}),'+ Adicionar abertura'));
+  // fotos
+  const sF=sec('Registro fotográfico do vestígio');const fl=el('div');
+  const pintaF=()=>{fl.innerHTML='';F.fotos.forEach((a,i)=>{
+    const d=el('div',{class:'card'});d.append(el('h3',{},'Foto '+(i+1)+(a.nome?': '+a.nome:'')));
+    if(a.thumb)d.append(el('img',{class:'foto',src:a.thumb}));
+    if(a.sha256)d.append(el('div',{class:'hash',html:'<b>SHA-256:</b> '+a.sha256}));
+    const t=el('textarea',{placeholder:'O que a foto mostra (ex.: vestígio no local, embalagem lacrada)'});t.value=a.desc||'';t.oninput=()=>a.desc=t.value;
+    const hh=el('input',{type:'time'});hh.value=a.h||'';hh.oninput=()=>a.h=hh.value;
+    d.append(el('label',{},'Descrição'),t,el('label',{},'Tirada às'),hh,el('div',{class:'row'},[el('button',{type:'button',class:'r',onclick:()=>{F.fotos.splice(i,1);pintaF();favAvisos()}},'Remover')]));fl.append(d)})};
+  const ff=el('input',{type:'file',accept:'image/*',multiple:'multiple',style:'display:none'});ff.setAttribute('capture','environment');
+  ff.onchange=async e=>{for(const f of e.target.files){const th=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const h=await hashArquivo(f);const n=new Date();F.fotos.push({nome:f.name,thumb:th,desc:'',h:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),...h});log('fav','Foto anexada: '+f.name+' — SHA-256 '+h.sha256.slice(0,16)+'…')}e.target.value='';pintaF();favAvisos()};
+  sF.append(el('small',{},'Fotografe como foi encontrado, antes de coletar, e depois, já embalado e lacrado.'),fl,el('div',{class:'row'},[el('button',{class:'o',type:'button',onclick:()=>ff.click()},'📷 Tirar / anexar foto'),ff]));
+  pintaF();
+  const sA=sec('Avisos de conferência');sA.append(el('div',{id:'fav-avisos'}));
+  const fim=sec('Gerar termo',el('div',{class:'row'},[el('button',{type:'button',onclick:()=>favPDF()},'Gerar PDF / Imprimir'),el('button',{class:'s',type:'button',onclick:()=>favResumo()},'Baixar resumo dos hashes (.txt)'),el('button',{class:'s',type:'button',onclick:()=>{if(confirm('Apagar tudo o que foi preenchido?'))location.reload()}},'Limpar tudo')]),
+    el('small',{},'Modelo da Diretriz nº 008/2024-PM/3, Anexo A. Os dados não são salvos. O termo inclui a trilha de eventos e um código de integridade do conteúdo.'),el('h2',{style:'margin-top:14px'},'Trilha de eventos'),el('div',{class:'trilha'}));
+  v.append(main);favAvisos();return v}
+function favResumo(){
+  const L=['RESUMO DE HASHES - FICHA DE ACOMPANHAMENTO DE VESTÍGIO (FAV)','Lacre: '+FAV.lacre,'Procedimento: '+FAV.proc,'Gerado em: '+new Date().toLocaleString('pt-BR'),''];
+  FAV.fotos.forEach((c,i)=>L.push('Foto '+(i+1)+': '+c.nome,'   SHA-256: '+c.sha256,''));FAV.hashes.forEach((c,i)=>L.push('Arquivo '+(i+1)+': '+c.nome,'   SHA-256: '+c.sha256,'   SHA-1:   '+c.sha1,''));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='resumo-hashes.txt';a.click();log('fav','Resumo de hashes baixado')}
+async function favPDF(){
+  const F=FAV;log('fav','Termo gerado');
+  const cell=(l,v,w)=>`<td style="width:${w}%"><b>${esc(l)}:</b> ${esc(v)}</td>`;
+  const row=cs=>`<tr>${cs.map(c=>cell(...c)).join('')}</tr>`;
+  const tbl=rows=>rows.map(r=>`<table style="table-layout:fixed;width:100%;margin:0 0 -1px 0">${row(r)}</table>`).join('');
+  const sig=(ass)=>ass?`<p style="margin:4px 0 0"><b>Assinatura:</b></p><img src="${ass}" style="max-height:60px">`:`<p style="margin:6px 0 0"><b>Assinatura:</b> ______________________________________</p>`;
+  const tim=F.timbre==='outra'?['POLÍCIA MILITAR','ESTADO DO PARANÁ',F.cmd.toUpperCase(),F.unidade.toUpperCase()].filter(Boolean):['ESTADO DO PARANÁ','POLÍCIA MILITAR','CORREGEDORIA-GERAL'];
+  let h=`<div style="font-family:'Times New Roman',serif;font-size:12pt">
+  <div style="text-align:center;font-weight:700">${tim.map(esc).join('<br>')}</div>
+  <div style="text-align:center;font-weight:700;margin-top:12px">FICHA DE ACOMPANHAMENTO DE VESTÍGIO (FAV)</div>
+  <div style="text-align:center">Formulário padrão de cadeia de custódia</div>
+  <p style="font-weight:700;margin:12px 0 4px">1) PRIMEIRO CUSTODIANTE:</p>`+
+  tbl([[['Nome',F.pNome,100]],[['Cargo',F.pCargo,50],['Unidade',F.pUnid,50]],[['CPF',F.pCpf,100]]])+sig(F.pAss);
+  const r=[[['Data',dBR(F.data),30],['Hora',F.hora,30],['Nº do lacre',F.lacre,40]],[['REP ou código do vestígio',F.rep,100]],[['Unidade policial ou judicial vinculada',F.uvinc,100]],[['Procedimento vinculado',F.proc,100]],[['Local da coleta',F.local,100]]];
+  if(F.gps){const m=F.gps.match(/^(-?\d+\.\d+),\s*(-?\d+\.\d+)/);r.push([['Localização (GPS)',m?`https://www.google.com/maps?q=${m[1]},${m[2]} – coordenadas ${F.gps}`:F.gps,100]])}
+  if(F.tipo)r.push([['Natureza do vestígio',FAV_TXT[F.tipo]||'',100]]);
+  if(F.tipo==='arma')r.push([['Marca',F.marca,35],['Calibre',F.calibre,30],['Nº de série',F.serie,35]]);
+  if(F.tipo==='municao')r.push([['Calibre',F.calibre,100]]);
+  if(F.tipo==='midia'){r.push([['Marca / modelo',F.marca,50],['IMEI / nº de série',F.serie,50]]);if(F.midiaIso)r.push([['Isolamento de redes aplicado',F.midiaIso,100]])}
+  r.push([['Descrição do(s) vestígio(s)',F.descr,100]]);r.push([['Embalagem',F.embal==='—'?'':F.embal,100]]);
+  h+=`<p style="font-weight:700;margin:12px 0 4px">2) INFORMAÇÕES DA COLETA:</p>`+tbl(r);
+  if(F.tipo==='midia'&&F.hashes.length)h+=`<table><tr><td><b>Hash de arquivo digital:</b>${F.hashes.map(x=>`<div class="hash">${esc(x.nome)}<br>SHA-256: ${x.sha256}<br>SHA-1: ${x.sha1}</div>`).join('')}</td></tr></table>`;
+  h+=`<p style="font-weight:700;margin:12px 0 4px">3) TRANSFERÊNCIAS DE CUSTÓDIA:</p><p style="text-align:center;font-weight:700;margin:2px 0">RECEBIDO POR</p>`;
+  const mv=F.movs.filter(m=>m.nome||m.cpf||m.lacre||m.razao||m.cargo||m.unid||m.ass||m.data||m.hora).map(m=>({...m}));
+  for(let i=0;i<(parseInt(F.brancos,10)||0);i++)mv.push({nome:'',cpf:'',data:'',hora:'',cargo:'',unid:'',razao:'',lacre:'',ass:'',_b:1});
+  if(!mv.length)mv.push({nome:'',cpf:'',data:'',hora:'',cargo:'',unid:'',razao:'',lacre:'',ass:'',_b:1});
+  mv.forEach((m,i)=>{h+=`<div style="page-break-inside:avoid"><p style="font-weight:700;margin:8px 0 2px">Movimentação ${i+1}</p>`+tbl([[['Nome',m.nome,45],['CPF',m.cpf,25],['Data',dh(m.data,m.hora),30]],[['Cargo',m.cargo,50],['Unidade',m.unid,50]],[['Razão da movimentação',m.razao,75],['Lacre',m.lacre,25]]])+sig(m.ass)+'</div>'});
+  const ab=F.abert.filter(m=>m.resp||m.cpf||m.fin||m.lacre||m.ass);
+  for(let i=0;i<Math.round((parseInt(F.brancos,10)||0)/2);i++)ab.push({resp:'',cpf:'',fin:'',lacre:'',data:'',hora:'',ass:'',_b:1});
+  if(ab.length){h+=`<p style="font-weight:700;margin:12px 0 4px">4) REGISTRO DE ABERTURA DE EMBALAGEM:</p>`;
+    ab.forEach((m,i)=>{h+=`<div style="page-break-inside:avoid"><p style="font-weight:700;margin:8px 0 2px">Abertura ${i+1}</p>`+tbl([[['Responsável pela abertura (nome)',m.resp,70],['CPF',m.cpf,30]],[['Finalidade',m.fin,40],['Novo lacre',m.lacre,25],['Data',dh(m.data,m.hora),35]]])+sig(m.ass)+'</div>'})}
+  const fo=F.fotos.filter(x=>x.thumb||x.desc);
+  if(fo.length){h+=`<p style="font-weight:700;margin:12px 0 4px">REGISTRO FOTOGRÁFICO DO VESTÍGIO:</p>`;
+    fo.forEach((x,k)=>{h+=`<div style="page-break-inside:avoid;margin-bottom:6px"><p style="margin:2px 0"><b>Foto ${k+1}:</b> ${esc((x.desc||'registro fotográfico do vestígio'))}${x.h?' (às '+esc(x.h)+')':''}.</p>${x.thumb?`<img src="${x.thumb}" style="max-width:9cm;max-height:7cm"><div class="hash">SHA-256: ${x.sha256}</div>`:''}</div>`})}
+  h+='</div>';
+  const base=JSON.stringify({F:{...F,pAss:!!F.pAss,movs:F.movs.map(m=>({...m,ass:!!m.ass})),abert:F.abert.map(m=>({...m,ass:!!m.ass})),fotos:F.fotos.map(f=>[f.nome,f.sha256,f.desc,f.h])}});
+  const cod=await sha256Texto(base);
+  h+=`<h2>Trilha de eventos</h2><table><tr><th style="width:24%">Data e hora</th><th>Evento</th></tr>${TRILHA.fav.map(x=>`<tr><td>${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')}</table>
+  <p style="font-size:9pt"><b>Código de integridade do conteúdo (SHA-256):</b></p><div class="hash">${cod}</div>
+  <p style="font-size:9pt">Ficha gerada em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho. Este relógio não substitui carimbo do tempo certificado.</p>`;
+  $imp().innerHTML=h;const imgs=[...$imp().querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>i.onload=r)));window.print()}
+
+/* ================= navegação ================= */
+function mostra(id){
+  document.getElementById('home').style.display=id==='home'?'block':'none';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  if(id!=='home'){const S=E[id];if(S&&S._pads&&!S._ok){S._ok=1;S._pads.forEach(f=>f())}
+    if(TRILHA[id]&&!TRILHA[id].abriu){TRILHA[id].abriu=1;log(id,'Tela aberta');}
+    if(TRILHA[id]&&document.querySelector(`#v-${id} .trilha`))desenhaTrilha(id)}
+  window.scrollTo(0,0)}
+const views=document.getElementById('views'),menu=document.getElementById('menu');
+ORDEM.forEach(id=>{views.append(montaTela(id));menu.append(el('button',{class:'big',type:'button',onclick:()=>mostra(id)},TELAS[id].menu))});
+views.append(montaFAV());views.append(montaVerificar());views.append(montaGuiaGeral());
+menu.append(el('button',{class:'big',type:'button',onclick:()=>mostra('fav')},'Ficha de vestígio (FAV)'));
+menu.append(el('button',{class:'big v',type:'button',onclick:()=>mostra('verificar')},'Verificar integridade'));
+menu.prepend(el('button',{class:'big g2',type:'button',onclick:()=>mostra('guia')},'❓ Como usar (passo a passo)'));
+</script>
+</body>
+</html>
