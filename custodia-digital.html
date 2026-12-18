@@ -56,26 +56,28 @@ small{color:#5b6680}
 #imp{display:none}
 @media print{
  body{background:#fff}.app{display:none!important}
- #imp{display:block;font-family:Arial,sans-serif;font-size:11pt;color:#000}
- #imp h1{text-align:center;font-size:14pt;margin:0 0 6px}
- #imp h2{font-size:12pt;margin:12px 0 4px;border:0;padding:0;color:#000}
+ #imp{display:block;font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000}
+ #imp h1{text-align:center;font-size:14pt;margin:0 0 6px;font-family:'Times New Roman',Times,serif}
+ #imp h2{font-family:'Times New Roman',Times,serif;font-size:12pt;margin:12px 0 4px;border:0;padding:0;color:#000}
  #imp table{width:100%;border-collapse:collapse;margin:6px 0}
- #imp td,#imp th{border:1px solid #000;padding:4px;vertical-align:top;font-size:10pt;text-align:left;word-break:break-word}
- #imp img.foto{max-width:110px;max-height:110px;margin:2px}
- #imp .fv{font-family:Arial,Helvetica,sans-serif;font-size:9.5pt;color:#000}
+ #imp td,#imp th{border:1px solid #000;padding:4px;vertical-align:top;font-size:12pt;text-align:left;word-break:break-word}
+ #imp img.foto{max-width:7.6cm;max-height:8cm;margin:2px;display:block}
+ #imp table.cap{table-layout:fixed}
+ #imp table.cap td.pv{text-align:center;vertical-align:middle}
+ #imp .fv{font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000}
  #imp .fv-pg{page-break-after:always;min-height:262mm;display:flex;flex-direction:column}
  #imp .fv-top{margin-bottom:8px}
- #imp .fv-tit{text-align:center;font-weight:700;font-size:11pt;border-top:1px solid #000;padding:6px 0 4px;margin-top:2px}
- #imp .fv-h{font-weight:700;font-size:9.5pt;margin:12px 0 4px;color:#444}
+ #imp .fv-tit{text-align:center;font-weight:700;font-size:12pt;border-top:1px solid #000;padding:6px 0 4px;margin-top:2px}
+ #imp .fv-h{font-weight:700;font-size:12pt;margin:12px 0 4px;color:#444}
  #imp .fv-t{width:100%;border-collapse:collapse;margin:0;border:1px solid #000;table-layout:auto}
- #imp .fv-t td,#imp .fv-t th{border:1px solid #000;padding:6px 6px;font-size:9.5pt;font-weight:400;text-align:left;vertical-align:top}
+ #imp .fv-t td,#imp .fv-t th{border:1px solid #000;padding:4px 6px;font-size:12pt;font-weight:400;text-align:left;vertical-align:top}
  #imp .fv-t th{text-align:center;font-weight:700;background:#f1f1f1}
  #imp .fv-mov{width:100%;border-collapse:collapse;margin:0 0 -1px 0;border:1px solid #000}
- #imp .fv-mov td{border:1px solid #000;padding:6px;font-size:9.5pt;vertical-align:middle}
+ #imp .fv-mov td{border:1px solid #000;padding:3px 6px;font-size:12pt;vertical-align:middle}
  #imp .fv-mov td.n{width:5%;text-align:center}
  #imp .v{font-weight:700}
- #imp .fv-rod{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:8.5pt;color:#444}
- #imp .hash{font-family:monospace;font-size:7.5pt;word-break:break-all}
+ #imp .fv-rod{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;font-size:10pt;color:#444}
+ #imp .hash{font-family:'Courier New',monospace;font-size:8pt;word-break:break-all}
 
  #imp .assin{display:inline-block;width:32%;text-align:center;margin-top:16px;vertical-align:top;font-size:10pt}
  #imp .assin img{max-height:60px}
@@ -409,7 +411,7 @@ function baixarResumo(id){
   todosArquivos(id).forEach((c,i)=>{L.push((i+1)+'. '+c.nome,'   SHA-256: '+c.sha256,'   SHA-1:   '+(c.sha1||''),'')});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='resumo-hashes.txt';a.click();log(id,'Resumo de hashes baixado');
 }
-async function gerarPDF(id){
+async function gerarPDF(id){let FIGS='';
   const T=TELAS[id],S=estado(id);log(id,'PDF do termo gerado');
   let h=timbreHTML(['ESTADO DO PARANÁ','POLÍCIA MILITAR','CORREGEDORIA-GERAL'])+`<h1>${esc(T.titulo)}<br><span style="font-size:11pt">Registro de Cadeia de Custódia Digital</span></h1>`;
   T.secoes.forEach(sec=>{
@@ -423,7 +425,7 @@ async function gerarPDF(id){
       h+='</table>';
     }else if(sec.tipo==='arquivos'){
       const a=S.arqs[sec.id]||[];
-      h+='<table><tr><th>Nº</th><th>Arquivo</th><th>Hash</th><th>Prévia</th></tr>'+(a.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome)}<br>${esc(c.tipo)} · ${tam(c.tam)}${c.dur?' · '+c.dur:''}<br>Modificado em ${new Date(c.mod).toLocaleString('pt-BR')}<br>${esc(c.desc||'')}</td><td><div class="hash">${c.erro?esc(c.erro):'SHA-256: '+c.sha256+'<br>SHA-1: '+c.sha1}</div></td><td>${c.thumb?`<img class="foto" src="${c.thumb}">`:''}</td></tr>`).join('')||'<tr><td colspan="4">Nenhum arquivo anexado.</td></tr>')+'</table>';
+      h+='<table class="cap"><thead><tr><th style="width:5%">Nº</th><th style="width:40%">Arquivo (prévia no anexo)</th><th>Hash</th></tr></thead>'+(a.map((c,i)=>`<tr style="page-break-inside:avoid"><td>${i+1}</td><td>${esc(c.nome)}<br>${esc(c.tipo)} · ${tam(c.tam)}${c.dur?' · '+c.dur:''}<br>Modificado em ${new Date(c.mod).toLocaleString('pt-BR')}<br>${esc(c.desc||'')}</td><td><div class="hash">${c.erro?esc(c.erro):'SHA-256: '+c.sha256+'<br>SHA-1: '+c.sha1}</div></td></tr>`).join('')||'<tr><td colspan="3">Nenhum arquivo anexado.</td></tr>')+'</table>';FIGS+=a.map((c,i)=>c.thumb?`<div style="page-break-inside:avoid;break-inside:avoid;margin:8px 0 10px;text-align:center"><div style="text-align:left;font-size:12pt"><b>Prévia da captura ${i+1}:</b> ${esc(c.nome)}</div><img class="foto" style="margin:3px auto 0;max-width:17cm;max-height:13.5cm;border:1px solid #000" src="${c.thumb}"><div class="hash" style="text-align:left">SHA-256: ${c.sha256}</div></div>`:'').join('');;
     }else if(sec.tipo==='checks'){
       const a=S.chk[sec.id]||sec.itens.map(()=>false);h+='<table>'+sec.itens.map((t,i)=>`<tr><td style="width:28px">${a[i]?'☒':'☐'}</td><td>${esc(t)}</td></tr>`).join('')+'</table>';
     }else if(sec.tipo==='urls'){
@@ -445,8 +447,9 @@ async function gerarPDF(id){
   h+='<h2>Trilha de eventos</h2><table><tr><th style="width:24%">Data e hora</th><th>Evento</th></tr>'+eventos.map(x=>`<tr><td>${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')+'</table>';
   const base=JSON.stringify({v:S.v,arq:todosArquivos(id).map(c=>[c.nome,c.sha256,c.sha1]),chk:S.chk,urls:S.urls,gps:S.gps,lista:Object.fromEntries(Object.entries(S.lista).map(([k,l])=>[k,l.map(it=>Object.fromEntries(Object.entries(it).filter(([a])=>!/^s\d$/.test(a)&&a!=='fotos')))]))});
   const cod=await sha256Texto(base);
-  h+=`<p style="font-size:9pt;margin-top:12px"><b>Código de integridade do conteúdo (SHA-256 dos dados preenchidos e dos hashes dos arquivos):</b></p><div class="hash">${cod}</div>
-  <p style="font-size:9pt">Termo gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho utilizado. Este relógio não substitui carimbo do tempo certificado. Os hashes foram calculados no momento do anexo e permitem verificar que os arquivos não foram alterados desde então.</p>`;
+  h+=`<p style="font-size:10pt;margin-top:12px"><b>Código de integridade do conteúdo (SHA-256 dos dados preenchidos e dos hashes dos arquivos):</b></p><div class="hash">${cod}</div>
+  <p style="font-size:10pt">Termo gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho utilizado. Este relógio não substitui carimbo do tempo certificado. Os hashes foram calculados no momento do anexo e permitem verificar que os arquivos não foram alterados desde então.</p>`;
+  if(FIGS)h+='<div style="page-break-before:always"></div><h2 style="text-align:center">ANEXO: PRÉVIAS DAS CAPTURAS</h2>'+FIGS;
   $imp().innerHTML=h;
   const imgs=[...$imp().querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>i.onload=r)));
   window.print();
@@ -477,7 +480,7 @@ function montaVerificar(){
   s2.append(el('div',{class:'row'},[el('button',{class:'o',type:'button',onclick:()=>fi.click()},'+ Escolher arquivo(s)'),fi]),res,
     el('div',{class:'row'},[el('button',{type:'button',onclick:async()=>{
       vlog('Relatório de verificação gerado');
-      let h=timbreHTML(['ESTADO DO PARANÁ','POLÍCIA MILITAR','CORREGEDORIA-GERAL'])+`<h1>RELATÓRIO DE VERIFICAÇÃO DE INTEGRIDADE<br><span style="font-size:11pt">Registro de Cadeia de Custódia Digital · Princípio da mesmidade</span></h1><table><tr><th>Arquivo</th><th>Hash calculado</th><th>Resultado</th></tr>`+rows.map(r=>`<tr><td>${esc(r.nome)}<br>${tam(r.tam)}</td><td><div class="hash">SHA-256: ${r.sha256}<br>SHA-1: ${r.sha1}</div></td><td>${esc(r.msg)}</td></tr>`).join('')+`</table>${ta.value.trim()?`<h2>Hashes informados</h2><div class="hash">${esc(ta.value)}</div>`:''}<h2>Trilha de eventos</h2><table>`+TRILHA.verificar.map(x=>`<tr><td style="width:24%">${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')+`</table><p style="font-size:9pt">Gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}). Verificação feita no aparelho, sem envio de dados.</p>`;
+      let h=timbreHTML(['ESTADO DO PARANÁ','POLÍCIA MILITAR','CORREGEDORIA-GERAL'])+`<h1>RELATÓRIO DE VERIFICAÇÃO DE INTEGRIDADE<br><span style="font-size:11pt">Registro de Cadeia de Custódia Digital · Princípio da mesmidade</span></h1><table><tr><th>Arquivo</th><th>Hash calculado</th><th>Resultado</th></tr>`+rows.map(r=>`<tr><td>${esc(r.nome)}<br>${tam(r.tam)}</td><td><div class="hash">SHA-256: ${r.sha256}<br>SHA-1: ${r.sha1}</div></td><td>${esc(r.msg)}</td></tr>`).join('')+`</table>${ta.value.trim()?`<h2>Hashes informados</h2><div class="hash">${esc(ta.value)}</div>`:''}<h2>Trilha de eventos</h2><table>`+TRILHA.verificar.map(x=>`<tr><td style="width:24%">${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')+`</table><p style="font-size:10pt">Gerado em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}). Verificação feita no aparelho, sem envio de dados.</p>`;
       $imp().innerHTML=h;window.print()}},'Gerar relatório em PDF')]));
   const s3=el('section');s3.append(el('h2',{},'Trilha de eventos'),el('div',{class:'trilha'}));
   TRILHA.verificar=[];const vlog=m=>{TRILHA.verificar.push({t:new Date(),m});const b=s3.querySelector('.trilha');b.innerHTML='';TRILHA.verificar.forEach(x=>b.append(el('div',{},x.t.toLocaleString('pt-BR')+' — '+x.m)))};
@@ -768,14 +771,14 @@ async function favPDF(){
    ${ab.map((a,i)=>`<tr style="height:24px"><td style="text-align:center">${i+1}</td><td>${v(a.resp)}${a.cpf?'<br>'+v(a.cpf):''}</td><td>${v(a.fin)}</td><td>${v(a.lacre)}</td><td>${v(dh(a.data,a.hora))}</td><td>${ASS(a.ass,22)}</td></tr>`).join('')}</table>
    ${rod(2,total)}</div>
   <div class="fv-pg" style="page-break-after:auto"><div class="fv-top"><img src="${HDR}" style="width:100%;display:block"><div class="fv-tit">ANEXO DIGITAL</div></div>
-      <p style="font-size:9pt;margin:2px 0 6px">Registros complementares gerados pelo aplicativo: fotografias, códigos de integridade (hash) e trilha de eventos. Não substituem o formulário.</p>
+      <p style="font-size:10pt;margin:2px 0 6px">Registros complementares gerados pelo aplicativo: fotografias, códigos de integridade (hash) e trilha de eventos. Não substituem o formulário.</p>
    ${comp.length?`<table class="fv-t">${comp.map(([l,x])=>`<tr>${cel(l+':',x)}</tr>`).join('')}</table>`:''}
    ${F.hashes.length?`<div class="fv-h">Hash de arquivo digital</div><table class="fv-t">${F.hashes.map(x=>`<tr><td>${v(x.nome)}<div class="hash">SHA-256: ${x.sha256}<br>SHA-1: ${x.sha1}</div></td></tr>`).join('')}</table>`:''}
    ${fo.length?`<div class="fv-h">REGISTRO FOTOGRÁFICO DO VESTÍGIO</div>${fo.map((x,k)=>`<div style="page-break-inside:avoid;margin-bottom:6px"><b>Foto ${k+1}:</b> ${v(x.desc||'registro fotográfico do vestígio')}${x.h?' (às '+v(x.h)+')':''}.<br>${x.thumb?`<img src="${x.thumb}" style="max-width:8cm;max-height:6cm"><div class="hash">SHA-256: ${x.sha256}</div>`:''}</div>`).join('')}`:''}
    <div class="fv-h">Trilha de eventos</div>
    <table class="fv-t"><tr><th style="width:24%">Data e hora</th><th>Evento</th></tr>${TRILHA.fav.map(x=>`<tr><td>${x.t.toLocaleString('pt-BR')}</td><td>${esc(x.m)}</td></tr>`).join('')}</table>
-   <p style="font-size:9pt;margin:6px 0 2px"><b>Código de integridade do conteúdo (SHA-256):</b></p><div class="hash">${cod}</div>
-   <p style="font-size:9pt">Gerada em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho. Este relógio não substitui carimbo do tempo certificado.</p>
+   <p style="font-size:10pt;margin:6px 0 2px"><b>Código de integridade do conteúdo (SHA-256):</b></p><div class="hash">${cod}</div>
+   <p style="font-size:10pt">Gerada em ${new Date().toLocaleString('pt-BR')} (${esc(fuso())}), com o relógio do aparelho. Este relógio não substitui carimbo do tempo certificado.</p>
    ${rod(3,total)}</div></div>`;
   $imp().innerHTML=h;const imgs=[...$imp().querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>i.onload=r)));window.print()}
 
